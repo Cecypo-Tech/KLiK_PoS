@@ -13,6 +13,8 @@ interface ActionButtonsProps {
   isB2B: boolean;
   allow_holding_invoices: boolean;
   holdLabel?: string;
+  /** This user may only hold: no Submit, and Hold is the main button. */
+  holdOnly?: boolean;
 }
 
 export default function ActionButtons({
@@ -28,6 +30,7 @@ export default function ActionButtons({
   isB2B,
   allow_holding_invoices,
   holdLabel = "Hold",
+  holdOnly = false,
 }: ActionButtonsProps) {
   if (invoiceSubmitted) {
     return (
@@ -57,7 +60,7 @@ export default function ActionButtons({
           <button
             onClick={onHoldOrder}
             disabled={isProcessingPayment || isHoldingOrder}
-            className={`px-6 py-2 border border-orange-500 bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 rounded-lg font-medium hover:bg-orange-100 dark:hover:bg-orange-900/30 transition-colors flex items-center space-x-2 ${isProcessingPayment || isHoldingOrder ? "cursor-not-allowed opacity-50" : ""}`}
+            className={`${holdOnly ? "px-8 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-semibold" : "px-6 py-2 border border-orange-500 bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 rounded-lg font-medium hover:bg-orange-100 dark:hover:bg-orange-900/30"} transition-colors flex items-center space-x-2 ${isProcessingPayment || isHoldingOrder ? "cursor-not-allowed opacity-50" : ""}`}
           >
             {isHoldingOrder ? (
               <>
@@ -72,6 +75,7 @@ export default function ActionButtons({
             )}
           </button>
        )}
+      {!holdOnly && (
       <button
         onClick={onCompletePayment}
         disabled={isActionButtonDisabled()}
@@ -89,6 +93,7 @@ export default function ActionButtons({
           </>
         )}
       </button>
+      )}
     </div>
   );
 }

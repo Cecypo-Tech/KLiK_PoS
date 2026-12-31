@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { paymentBlockReason } from "../../utils/paymentBlockReason";
+import { isHoldOnly } from "../../utils/holdOnly";
 import { usePosShortcutLayer } from "../../hooks/usePosShortcutLayer";
 import { getCreditTerms } from "../../services/paymentTerms";
 import { chooseTerm, type CreditTerms } from "../../utils/creditTerms";
@@ -466,6 +467,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
   const allowPartialPayments = Boolean(posDetails?.allow_partial_payment);
   const requiresSalespersonPin = !!posDetails?.custom_sales_person_pin_required;
   const allow_holding_invoices = Boolean(posDetails?.allow_holding_invoices);
+  const holdOnly = isHoldOnly(posDetails);
   const isShippingRuleEnabled =
     posDetails?.custom_enable_shipping_rule === 1
     || posDetails?.custom_enable_shipping_rule === "1"
@@ -818,7 +820,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
   const activeMpesaMethod = getActiveMpesaPayment()?.method ?? null;
   const hasActiveMpesaPayment = activeMpesaMethod !== null;
   // Ticking an M-Pesa row is the trigger: the panel follows it, no separate button.
-  const showMpesaPanel = hasActiveMpesaPayment && !invoiceSubmitted && !mpesaPanelDismissed;
+  const showMpesaPanel = hasActiveMpesaPayment && !holdOnly && !invoiceSubmitted && !mpesaPanelDismissed;
 
   // An STK push in flight or paid is money the customer was asked for or has sent: its row
   // cannot be edited, re-apportioned, trimmed or unticked, and nothing may wipe it.
@@ -2220,6 +2222,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
     const heldOrderApproval = originalHeldOrderId ? getOriginalHeldOrderApproval() : null;
     return paymentBlockReason({
       invoiceSubmitted,
+      holdOnly,
       isProcessingPayment,
       reconciliationOk: reconciliation.ok,
       reconciliationMessage: reconciliation.message,
@@ -2311,6 +2314,10 @@ export default function PaymentDialog(props: PaymentDialogProps) {
       f10: () => {
         // The completed screen has nothing to submit.
         if (invoiceSubmitted || f10SubmitInFlight.current) return;
+        if (holdOnly) {
+          if (!isProcessingPayment && !isHoldingOrder) void handleHoldOrder();
+          return;
+        }
         const reason = submitBlockReason();
         if (reason) {
           toast.info(reason, { toastId: "pos-f10-blocked" });
@@ -3212,6 +3219,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
                   netWeightLabel={netWeightLabel}
                 />
                 <div className="space-y-3 pt-6">
+                  {!holdOnly && (
                   <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
                     <label className="flex items-center gap-3 cursor-pointer group">
                       <input
@@ -3231,6 +3239,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
                       </div>
                     </label>
                   </div>
+                  )}
                   <PriceFloorPanel
                     floor={backendTaxPreview?.price_floor ?? null}
                     authorisation={floorAuth}
@@ -3247,6 +3256,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
                       <p className="mt-1">{reconciliation.message}</p>
                     </div>
                   )}
+                  {!holdOnly && (
                   <button id="pos-payment-submit-btn" onClick={handleCompletePayment} disabled={isActionButtonDisabled()} className={`w-full py-4 rounded-lg font-semibold disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-gray-700 dark:disabled:text-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2 ${isB2B ? "bg-blue-600 hover:bg-blue-700 text-white" : "bg-green-600 hover:bg-green-700 text-white"}`}>
                     {isProcessingPayment ? (
                       <>
@@ -3257,8 +3267,9 @@ export default function PaymentDialog(props: PaymentDialogProps) {
                       <span>{getActionButtonText()}</span>
                     )}
                   </button>
+                  )}
                   {submitHint && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{submitHint}</p>}
-                  {hasActiveMpesaPayment && (
+                  {hasActiveMpesaPayment && !holdOnly && (
                     <button
                       type="button"
                       onClick={() => void handleOpenMpesaOptions()}
@@ -3555,6 +3566,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
             )}
             <div className={`flex items-center gap-4 ${isDeliveryRequired || isShippingRuleEnabled ? "" : "w-full justify-between"}`}>
               {/* Per-sale switch; its default is the POS Profile's background submission. */}
+              {!holdOnly && (
               <button
                 type="button"
                 aria-pressed={enableBackgroundSubmission}
@@ -3570,6 +3582,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
               >
                 <CloudUpload size={18} />
               </button>
+              )}
               <PriceFloorPanel
                 floor={backendTaxPreview?.price_floor ?? null}
                 authorisation={floorAuth}
@@ -3593,6 +3606,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
                   onNewOrder={() => { void finalizeCompletedOrderState(() => onClose(true)); }}
                   isB2B={isB2B}
                   allow_holding_invoices={allow_holding_invoices}
+                  holdOnly={holdOnly}
                   holdLabel={needsPriceApproval ? "Hold for approval" : "Hold"}
                 />
               </div>

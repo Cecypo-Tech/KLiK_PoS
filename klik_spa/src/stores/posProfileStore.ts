@@ -75,6 +75,9 @@ export interface POSProfile {
 
 export interface POSDetails extends POSProfile {
   company?: POSCompanyDetails;
+  allow_holding_invoices?: number;
+  /** 0: this user may only hold sales (see utils/holdOnly). */
+  can_submit_sales?: number;
 }
 
 export interface UserInfo {

@@ -493,6 +493,23 @@ def _enforce_submit_permission(doc, user=None):
 		)
 
 
+def _refuse_user_who_cannot_submit():
+	"""Refuse a sale by a user who may not submit, before anything is written for it.
+
+	_enforce_submit_permission still guards each submit; by then the invoice exists, and a
+	refusal there leaves it behind as Failed.
+	"""
+	if not frappe.has_permission("Sales Invoice", "submit"):
+		frappe.throw(
+			as_text(
+				{
+					"why": _("You do not have permission to submit sales."),
+					"action": _("Hold this sale, or ask a cashier or manager to complete it."),
+				}
+			)
+		)
+
+
 def _apply_klik_invoice_flags(doc, is_held=None, is_submitted=None):
 	"""Track Klik-origin invoices and hold/submission state using custom checkbox fields."""
 	if not doc:
@@ -2623,6 +2640,7 @@ def _queue_sales_invoice(data, source_order=None):
 		if existing_checkout:
 			return _checkout_request_response(existing_checkout)
 		state.mark_claimed(checkout_request_id)
+		_refuse_user_who_cannot_submit()
 
 		# Held orders merged into this cart, retired with the sale - every checkout route
 		# that queues an invoice comes through here, a plain sale included. Deleted before
@@ -3117,6 +3135,7 @@ def get_unresolved_queue_failures():
 def retry_failed_sales_invoice(invoice_name):
 	"""Retry a failed queued invoice by enqueueing it again."""
 	try:
+		_refuse_user_who_cannot_submit()
 		doc = frappe.get_doc("Sales Invoice", invoice_name)
 		if doc.docstatus != 0:
 			frappe.throw(
@@ -6415,6 +6434,7 @@ def _submit_draft_invoice(invoice_id, data=None, held_order_id=None, remarks=Non
 
 	draft_touched = False
 	try:
+		_refuse_user_who_cannot_submit()
 		invoice_doc = frappe.get_doc("Sales Invoice", invoice_id)
 
 		if invoice_doc.status != "Draft":

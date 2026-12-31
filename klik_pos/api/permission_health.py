@@ -15,6 +15,8 @@ of after.
 import frappe
 from frappe import _
 
+from klik_pos.klik_pos.utils import get_current_pos_profile_lite
+
 CRITICAL = "critical"
 DEGRADED = "degraded"
 
@@ -81,6 +83,16 @@ def _granting_roles(doctype, ptype):
 	return roles[:_MAX_GRANTING_ROLES]
 
 
+def _till_holds_sales():
+	"""Whether this user's till can hold a sale for someone else to complete."""
+	try:
+		return bool(get_current_pos_profile_lite(["allow_holding_invoices"]).get("allow_holding_invoices"))
+	except Exception:
+		# No till resolves: nothing to hold on. Its message is not this check's to show.
+		frappe.clear_last_message()
+		return False
+
+
 @frappe.whitelist()
 def get_permission_health():
 	"""Report POS dependencies the current user cannot reach.
@@ -96,6 +108,9 @@ def get_permission_health():
 				# Shipped by an app this site does not have; not a permission problem.
 				continue
 			if frappe.has_permission(doctype, ptype):
+				continue
+			if (doctype, ptype) == ("Sales Invoice", "submit") and _till_holds_sales():
+				# Not a gap: this user holds sales, a cashier or manager completes them.
 				continue
 		except Exception:
 			# Collected, not logged per doctype. Whatever breaks a permission check breaks it

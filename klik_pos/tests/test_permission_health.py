@@ -24,7 +24,11 @@ class TestPermissionHealth(FrappeTestCase):
 		def fake_has_permission(doctype, ptype="read", *args, **kwargs):
 			return (doctype, ptype) not in denied
 
-		with patch.object(permission_health.frappe, "has_permission", side_effect=fake_has_permission):
+		# A till that cannot hold: one that can makes a missing submit right no gap (test_hold_only_till).
+		with (
+			patch.object(permission_health.frappe, "has_permission", side_effect=fake_has_permission),
+			patch.object(permission_health, "_till_holds_sales", return_value=False),
+		):
 			return get_permission_health()
 
 	def test_a_fully_permitted_user_is_healthy(self):
