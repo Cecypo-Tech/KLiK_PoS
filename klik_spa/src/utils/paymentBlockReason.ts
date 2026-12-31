@@ -19,6 +19,8 @@ export interface PaymentBlockState {
   mpesaUncoveredLabel: string | null;
   /** With vouchers applied, an overpay no cash row can hand back as change, formatted, or null. */
   overpaidNonCashLabel?: string | null;
+  /** This user may not submit sales, only hold them. */
+  holdOnly?: boolean;
 }
 
 /**
@@ -30,6 +32,7 @@ export function paymentBlockReason(s: PaymentBlockState): string | null {
   if (s.alreadySubmittedAs) {
     return `This sale is already recorded as ${s.alreadySubmittedAs}; clear the cart to start a new sale`;
   }
+  if (s.holdOnly) return "Hold this sale; a cashier or manager completes it";
   if (s.priceApprovalMessage) return s.priceApprovalMessage;
   if (s.isProcessingPayment) return "Payment is already being processed";
   if (s.mpesaUncoveredLabel) return `Pick the M-Pesa receipt or send an STK push for ${s.mpesaUncoveredLabel}`;

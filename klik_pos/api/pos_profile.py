@@ -336,6 +336,8 @@ def get_pos_details():
         "business_type": getattr(pos, "custom_business_type", "B2C") or "B2C",
         "allow_warehouse_change": int(getattr(pos, "allow_warehouse_change", 0) or 0),
         "allow_multiple_items": cint(frappe.db.get_single_value("Selling Settings", "allow_multiple_items")),
+        # 0: this user holds sales for a cashier or manager to complete; the till hides Submit.
+        "can_submit_sales": int(bool(frappe.has_permission("Sales Invoice", "submit"))),
         # The walk-in Tax ID field offers a KRA name lookup only when cecypo_pin_checker is usable.
         "pin_checker_available": int(pin_checker_available()),
         # Units marked Must be Whole Number: the till refuses a fraction in them, as ERPNext does on save.

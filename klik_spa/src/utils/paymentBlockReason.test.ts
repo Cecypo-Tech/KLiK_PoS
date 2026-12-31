@@ -27,6 +27,13 @@ describe("paymentBlockReason", () => {
     );
   });
 
+  it("tells a hold-only user to hold, before anything they could fix on screen", () => {
+    const holdOnly = { ...ready, holdOnly: true };
+    expect(paymentBlockReason(holdOnly)).toMatch(/Hold this sale/);
+    expect(paymentBlockReason({ ...holdOnly, outstandingAmount: 50 })).toMatch(/Hold this sale/);
+    expect(paymentBlockReason({ ...holdOnly, invoiceSubmitted: true })).toMatch(/already submitted/);
+  });
+
   it("says a submitted invoice is already done", () => {
     expect(paymentBlockReason({ ...ready, invoiceSubmitted: true })).toMatch(/already submitted/);
   });
