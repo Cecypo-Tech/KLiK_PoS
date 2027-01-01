@@ -94,7 +94,6 @@ extend_doctype_class = {
 
 # Migration hooks
 before_migrate = [
-	"klik_pos.setup.install.ensure_stock_reservation_is_enabled",
 	"klik_pos.setup.install.ensure_sales_invoice_reserve_stock_field",
 	"klik_pos.setup.pos_opening_entry_links.ensure_pos_opening_entry_links",
 ]
@@ -183,6 +182,7 @@ jinja = {
 
 before_install = "klik_pos.setup.install.before_install"
 after_install = [
+	"klik_pos.setup.install.ensure_stock_reservation_is_enabled",
 	"klik_pos.utils.ensure_pos_only_role",
 	"klik_pos.setup.pos_profile_fields.ensure_pos_profile_feature_fields",
 	"klik_pos.setup.quote_fields.ensure_quote_fields",
