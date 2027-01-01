@@ -37,5 +37,8 @@ def ensure_sales_invoice_reserve_stock_field():
     )
 
 def ensure_stock_reservation_is_enabled():
+    """On install only: afterwards it is the site's choice. ERPNext refuses it with negative stock."""
+    if frappe.db.get_single_value("Stock Settings", "allow_negative_stock"):
+        return
     if not frappe.db.get_single_value("Stock Settings", "enable_stock_reservation"):
         frappe.db.set_value("Stock Settings", None, "enable_stock_reservation", 1)
