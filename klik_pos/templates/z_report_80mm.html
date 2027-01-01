@@ -17,6 +17,7 @@ the ESC/POS slip; one column of label/amount rows, so nothing is cut on the roll
 	.z80 table { width: 100%; border-collapse: collapse; }
 	.z80 td { padding: 0; vertical-align: top; }
 	.z80 .r { text-align: right; white-space: nowrap; padding-left: 6px; }
+	.z80 .amt { width: 26mm; }
 	.z80 .b td { font-weight: bold; }
 	.z80 .ind td:first-child { padding-left: 8px; }
 	.z80 .sub td { font-size: 12px; padding-left: 8px; }
@@ -46,6 +47,19 @@ the ESC/POS slip; one column of label/amount rows, so nothing is cut on the roll
 		{{ row(_("Printed on"), (R.printed_at or "")[:16]) }}
 	</table>
 
+	{%- for s in R.summary or [] %}
+	<h4>{{ s.title }}</h4>
+	<table>
+		{%- for r in s.rows %}
+		<tr><td>{{ r.label }}</td><td class="r">{{ "" if r.count is none else r.count }}</td><td class="r amt">{{ money(r.amount) }}</td></tr>
+		{%- endfor %}
+		{%- if s.total %}
+		<tr class="tot"><td>{{ _("Total") }}</td><td class="r">{{ s.total.count }}</td><td class="r amt">{{ money(s.total.amount) }}</td></tr>
+		{%- endif %}
+	</table>
+	{%- if s.note %}<div class="muted">{{ s.note }}</div>{% endif %}
+	{%- endfor %}
+
 	{%- if R.users %}
 	<h4>{{ _("Sales by user") }}</h4>
 	<table>
@@ -59,7 +73,7 @@ the ESC/POS slip; one column of label/amount rows, so nothing is cut on the roll
 
 	<h4>{{ _("Tender types") }}</h4>
 	<table>
-		{%- for t in R.tenders %}{{ row(t.mode, money(t.amount)) }}{% endfor %}
+		{%- for t in R.tenders %}{{ row(t.mode ~ (" (" ~ t.count ~ ")" if t.count else ""), money(t.amount)) }}{% endfor %}
 		{{ row(_("Total"), money(R.tender_total), "tot") }}
 		{%- if R.on_credit_total %}{{ row(_("On credit (not in totals)"), money(R.on_credit_total), "muted") }}{% endif %}
 		{%- if R.written_off_total %}{{ row(_("Written off"), money(R.written_off_total), "muted") }}{% endif %}

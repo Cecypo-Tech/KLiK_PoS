@@ -391,6 +391,115 @@ def _money(amounts):
 	return [{"mode": mode, "amount": flt(amount, 2)} for mode, amount in amounts.items()]
 
 
+PROFIT_ROLES = {"Accounts Manager", "Accounts User", "System Manager"}
+
+
+def _day_summary(scope, invoices):
+	"""The day's counts and amounts as sections the templates loop over:
+	{key, title, rows: [{label, count, amount}], total: {count, amount}, note}."""
+	names = tuple(i.name for i in invoices)
+	info = {}
+	if names:
+		sale_type = "custom_sale_type" if _has("Sales Invoice", "custom_sale_type") else "NULL"
+		info = {
+			r.name: r
+			for r in frappe.db.sql(
+				f"""SELECT name, is_pos, NULLIF(pos_profile, '') AS till, {sale_type} AS sale_type
+				FROM `tabSales Invoice` WHERE name IN %(names)s""",
+				{"names": names},
+				as_dict=True,
+			)
+		}
+
+	def section(key, title, rows, total=True, **extra):
+		rows = [dict(r, amount=flt(r["amount"], 2)) for r in rows]
+		out = {"key": key, "title": title, "rows": rows, **extra}
+		if total:
+			out["total"] = {
+				"count": sum(r["count"] for r in rows),
+				"amount": flt(sum(r["amount"] for r in rows), 2),
+			}
+		return out
+
+	def grouped(rows, label_of, sign=1, start=()):
+		groups = {label: {"label": label, "count": 0, "amount": 0.0} for label in start}
+		for i in rows:
+			label = label_of(i)
+			g = groups.setdefault(label, {"label": label, "count": 0, "amount": 0.0})
+			g["count"] += 1
+			g["amount"] += sign * flt(i.base_grand_total)
+		return sorted(groups.values(), key=lambda g: g["label"])
+
+	def kind(i):
+		# A desk invoice is on account, though set_sale_type stamps it Cash.
+		on_account = info[i.name].sale_type == "Credit" or not (i.shift or info[i.name].is_pos)
+		return _("Account") if on_account else _("Cash")
+
+	tills = frappe.get_all("POS Profile", {"warehouse": scope["warehouse"], "disabled": 0}, pluck="name")
+	by_till = section(
+		"tills",
+		_("Net sales by till"),
+		grouped(invoices, lambda i: info[i.name].till or _("No till"), start=tills),
+	)
+	sections = [
+		section("sales", _("Sales"), grouped([i for i in invoices if not i.is_return], kind)),
+		section("refunds", _("Refunds"), grouped([i for i in invoices if i.is_return], kind, sign=-1)),
+		{"key": "net_sales", "title": _("Net sales"), "rows": [], "total": by_till["total"]},
+		by_till,
+	]
+	if not names:
+		return sections
+
+	if frappe.db.table_exists("Item Wise Tax Detail"):
+		rates = frappe.db.sql(
+			"""SELECT rate, COUNT(DISTINCT item_row) AS n, SUM(taxable_amount) AS net, SUM(amount) AS tax
+			FROM `tabItem Wise Tax Detail`
+			WHERE parenttype = 'Sales Invoice' AND parent IN %(names)s GROUP BY rate ORDER BY rate DESC""",
+			{"names": names},
+			as_dict=True,
+		)
+		# No total on the first: an item under two taxes is in both rates.
+		for key, title, amount in (
+			("sales_by_rate", _("Sales including tax, by rate"), lambda r: r.net + r.tax),
+			("tax", _("Tax by rate"), lambda r: r.tax),
+		):
+			rows = [{"label": f"{flt(r.rate):g}%", "count": r.n, "amount": amount(r)} for r in rates]
+			sections.append(section(key, title, rows, total=False))
+
+	# The Z Report page's roles: get_z_report also answers Sales Users.
+	if PROFIT_ROLES & set(frappe.get_roles()) and frappe.db.get_value(
+		"Company", scope["company"], "custom_z_report_show_profit"
+	):
+		sections.append(_profit(names))
+	return sections
+
+
+def _profit(names):
+	"""Net sales less cost. Gated by the Company's Show Gross Profit on Z Report."""
+	g = frappe.db.sql(
+		"""SELECT SUM(sii.base_net_amount) AS net, SUM(sii.incoming_rate * sii.stock_qty) AS cost,
+			SUM(i.is_stock_item) AS stocked, SUM(i.is_stock_item = 1 AND IFNULL(sii.incoming_rate, 0) = 0) AS no_cost
+		FROM `tabSales Invoice Item` sii LEFT JOIN `tabItem` i ON i.name = sii.item_code
+		WHERE sii.parenttype = 'Sales Invoice' AND sii.parent IN %(names)s""",
+		{"names": names},
+		as_dict=True,
+	)[0]
+	profit = flt(g.net) - flt(g.cost)
+	label = _("Estimated gross profit")
+	if flt(g.net, 2):
+		label += f" ({profit / g.net * 100:.2f}%)"
+	out = {
+		"key": "profit",
+		"title": _("Gross profit"),
+		"rows": [{"label": label, "count": None, "amount": flt(profit, 2)}],
+	}
+	if g.no_cost:
+		out["note"] = _("{0} of {1} stock item lines have no cost price, so profit is overstated.").format(
+			int(g.no_cost), int(g.stocked)
+		)
+	return out
+
+
 def _build(scope):
 	"""Every figure in company currency (base_* fields), except the drawer: it keeps the
 	transaction amounts klik's expected_by_mode files, so a shift's Z matches its closing."""
@@ -437,11 +546,14 @@ def _build(scope):
 
 	# Every amount received, tagged (user, mode); the drawer separately, till money only.
 	lines = []
+	documents = defaultdict(set)  # {mode: the invoices and receipts that paid by it}
 	drawer_in, drawer_out = defaultdict(float), defaultdict(float)
 	returns = {"count": 0, "modes": defaultdict(float), "total": 0.0}
 	for inv in invoices:
 		for r in rows_of[inv.name]:
 			lines.append((inv.owner, r.mode_of_payment, flt(r.base_amount)))
+			if flt(r.base_amount):
+				documents[r.mode_of_payment].add(inv.name)
 			if inv.shift:
 				if flt(r.amount) >= 0:
 					drawer_in[r.mode_of_payment] += flt(r.amount)
@@ -479,6 +591,7 @@ def _build(scope):
 			settled[r.reference_name][key] = settled[r.reference_name].get(key, 0) + flt(r.allocated_amount)
 		if allocated:
 			lines.append((pe.owner, mode, allocated * pe.rate))
+			documents[mode].add(pe.name)
 		if flt(rest, 2):
 			credit[mode] += rest * pe.rate
 		if pe.shift and pe.mode_of_payment:
@@ -559,7 +672,14 @@ def _build(scope):
 	credit_total = flt(sum(credit.values()), 2)
 	expense_total = flt(sum(e["amount"] for e in expenses), 2)
 	printed_by = _printed_by(scope["closing"])
+	tender_rows = _money(tenders)
+	day = {}  # the day report only: a shift's slip stays as it is
+	if scope["scope"] == "day":
+		for row in tender_rows:
+			row["count"] = len(documents[row["mode"]])
+		day["summary"] = _day_summary(scope, invoices)
 	return {
+		**day,
 		"scope": scope["scope"],
 		"company": scope["company"],
 		"tax_id": frappe.db.get_value("Company", scope["company"], "tax_id"),
@@ -586,7 +706,7 @@ def _build(scope):
 			}
 			for user, modes in users.items()
 		],
-		"tenders": _money(tenders),
+		"tenders": tender_rows,
 		"tender_total": tender_total,
 		# Neither is money received: shown beside the tenders, kept out of every total.
 		"on_credit_total": flt(sum(on_credit.values()), 2),

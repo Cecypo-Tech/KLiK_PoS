@@ -6,6 +6,7 @@ moved to a warehouse of its own so the day-scope figures see only this test's do
 
 import re
 import unittest
+from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -295,6 +296,63 @@ class TestZReport(FrappeTestCase):
 		for mode, row in klik.items():
 			self.assertAlmostEqual(ours[mode]["expected"], flt(row["expected_amount"]), places=2, msg=mode)
 		self.assertAlmostEqual(ours[self.cash]["expected"], total - spent, 2)  # the fixture's float is 0
+
+	def _sections(self, report=None):
+		return {x["key"]: x for x in (report or self._day())["summary"]}
+
+	def test_day_summary_counts_add_up_to_net_sales(self):
+		total = self._total()
+		self._sell()
+		self._return(self._sell({self.other: total}))
+		desk = self._desk_invoice()
+		day = self._day()
+		got = self._sections(day)
+
+		def rows(key):
+			return {r["label"]: (r["count"], r["amount"]) for r in got[key]["rows"]}
+
+		self.assertEqual(
+			rows("sales"), {"Account": (1, flt(desk.base_grand_total, 2)), "Cash": (2, 2 * total)}
+		)
+		self.assertEqual(rows("refunds"), {"Cash": (1, total)})
+		self.assertEqual(got["net_sales"]["total"], {"count": 4, "amount": day["grand_total"]})
+		self.assertEqual(got["tills"]["total"], got["net_sales"]["total"])
+		self.assertEqual(rows("tills")[TILL], (3, total))
+		self.assertEqual(rows("tills")["No till"], (1, flt(desk.base_grand_total, 2)))
+		self.assertAlmostEqual(sum(r["amount"] for r in got["tax"]["rows"]), day["tax_total"], 2)
+		self.assertEqual(
+			{t["mode"]: t["count"] for t in day["tenders"]}[self.cash],
+			1 + (self.cash in [m["mode"] for m in day["returns"]["modes"]]),
+		)
+
+	def test_a_till_without_sales_is_listed(self):
+		tills = self._sections()["tills"]
+		self.assertEqual([(r["label"], r["count"], r["amount"]) for r in tills["rows"]], [(TILL, 0, 0)])
+
+	def test_profit_only_where_the_company_shows_it(self):
+		before = frappe.db.get_value("Company", self.company, "custom_z_report_show_profit")
+		self.addCleanup(frappe.db.set_value, "Company", self.company, "custom_z_report_show_profit", before)
+		sale = self._sell()
+		frappe.db.set_value("Sales Invoice Item", {"parent": sale.name}, "incoming_rate", 40)
+		frappe.db.set_value("Company", self.company, "custom_z_report_show_profit", 0)
+		self.assertNotIn("profit", self._sections())
+		frappe.db.set_value("Company", self.company, "custom_z_report_show_profit", 1)
+		net = flt(sale.base_net_total)
+		profit = self._sections()["profit"]["rows"]
+		self.assertEqual(profit[0]["amount"], flt(net - 40, 2))
+		self.assertIn(f"{(net - 40) / net * 100:.2f}%", profit[0]["label"])
+		with patch("klik_pos.z_report.frappe.get_roles", return_value=["Sales User"]):
+			self.assertNotIn("profit", self._sections())
+		self._return(sale)
+		refund = frappe.db.get_value("Sales Invoice", {"return_against": sale.name})
+		frappe.db.set_value("Sales Invoice Item", {"parent": refund}, "incoming_rate", 40)
+		self.assertEqual(self._sections()["profit"]["rows"][0]["amount"], 0)
+
+	def test_the_shift_report_has_no_summary(self):
+		self._sell()
+		shift = self._shift()
+		self.assertNotIn("summary", shift)
+		self.assertNotIn("count", shift["tenders"][0])
 
 	def test_returns_listed_not_double_subtracted(self):
 		total = self._total()
@@ -645,6 +703,22 @@ def _assert_in_order(out):
 		at = out.index(h, at)
 
 
+SUMMARY = [
+	{
+		"key": "tills",
+		"title": "Net sales by till",
+		"rows": [{"label": "<b>Till", "count": 3, "amount": 777.0}],
+		"total": {"count": 3, "amount": 777.0},
+	},
+	{
+		"key": "profit",
+		"title": "Gross profit",
+		"rows": [{"label": "Estimated", "count": None, "amount": 5.0}],
+		"note": "1 of 3 lines have no cost price, so profit is overstated.",
+	},
+]
+
+
 def _report(**over):
 	r = {
 		"company": "",
@@ -952,6 +1026,12 @@ class TestZReportHtml80(FrappeTestCase):
 		self.assertNotIn("Counted", out)
 		cp = [dict(_report()["cash_position"][0], counted=970.0, difference=-10.0)]
 		self.assertIn("Counted", render_html(_report(cash_position=cp)))
+
+	def test_summary_sections(self):
+		self.assertNotIn("Net sales", render_html(_report()))
+		out = render_html(_report(summary=SUMMARY))
+		for text in ("Net sales by till", "&lt;b&gt;Till", ">3<", "777.00", "no cost price"):
+			self.assertIn(text, out)
 
 	def test_escaped(self):
 		evil = "<script>alert(1)</script>"
