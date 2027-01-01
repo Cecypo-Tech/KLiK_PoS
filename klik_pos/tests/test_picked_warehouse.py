@@ -6,6 +6,7 @@ stock and sold A's.
 """
 
 from contextlib import contextmanager
+from types import SimpleNamespace
 from urllib.parse import quote
 
 import frappe
@@ -125,6 +126,18 @@ class TestPickedWarehouse(FrappeTestCase):
 		frappe.set_user(user)
 		with self.assertRaisesRegex(frappe.ValidationError, "cannot sell from"):
 			checked_warehouse(self.till, self.other)
+
+	def test_a_held_order_reopens_on_its_own_warehouse_where_the_till_may_sell_from_it(self):
+		from klik_pos.api.sales_order import _held_warehouse
+
+		held = lambda w: _held_warehouse(SimpleNamespace(items=[SimpleNamespace(warehouse=w)]))
+		with pos_profile_settings(self.till.name, allow_warehouse_change=1):
+			self.assertEqual(held(self.other), {"warehouse": self.other, "warehouse_usable": 1})
+			with picked(self.other):
+				self.assertEqual(held(self.own), {"warehouse": self.own, "warehouse_usable": 1})
+		with pos_profile_settings(self.till.name, allow_warehouse_change=0):
+			self.assertEqual(held(self.other), {"warehouse": self.other, "warehouse_usable": 0})
+			self.assertEqual(held(self.own)["warehouse_usable"], 1)
 
 	def test_which_tills_work_is_visible_stays_on_the_tills_own_warehouse(self):
 		from klik_pos.api.sales_invoice import _tills_sharing_warehouse

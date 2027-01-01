@@ -2107,6 +2107,8 @@ export default function PaymentDialog(props: PaymentDialogProps) {
         // Held orders merged into this cart: the hold deletes them.
         merged_held_order_ids: mergedOrderIds(cartItems, getOriginalHeldOrderId() || mpesaOrderName),
         request_price_approval: askingManager,
+        // Not isCreditSale: the server reads that as a checkout and validates it as one.
+        sale_type: isCreditSale ? "Credit" : "Cash",
       };
 
       const result = await createHeldOrder(orderData);

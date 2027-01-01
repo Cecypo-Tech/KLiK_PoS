@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 vi.mock("../stores/cartStore", () => ({ useCartStore: { setState: vi.fn() } }));
+const till = vi.hoisted(() => ({ custom_allow_credit_sales_as_pos: 1, default_sales_type: "Credit" }));
 vi.mock("../stores/posProfileStore", () => ({
-  usePOSProfileStore: { getState: () => ({ posDetails: { custom_allow_credit_sales_as_pos: 1, default_sales_type: "Credit" } }) },
+  usePOSProfileStore: { getState: () => ({ posDetails: till }) },
 }));
 
 import { useCartStore } from "../stores/cartStore";
@@ -171,6 +172,18 @@ describe("loadCachedItemsToCart and the sale type", () => {
   it("a resumed named customer's sale starts on the till's default (Credit here)", async () => {
     cacheDraftInvoiceItems("ACC-SINV-1", [item], { id: "C1", name: "C1" } as never, 0);
     expect(await creditAfterLoad()).toBe(true);
+  });
+
+  it("a held order comes back as the type it was held as, not the till's default", async () => {
+    const named = { id: "C1", name: "C1" } as never;
+    cacheHeldOrder("SAL-ORD-1", [item], named, 0, undefined, undefined, "Cash");
+    expect(await creditAfterLoad()).toBe(false);
+    till.default_sales_type = "Cash";
+    cacheHeldOrder("SAL-ORD-1", [item], named, 0, undefined, undefined, "Credit");
+    expect(await creditAfterLoad()).toBe(true);
+    till.custom_allow_credit_sales_as_pos = 0;
+    expect(await creditAfterLoad()).toBe(false);
+    Object.assign(till, { default_sales_type: "Credit", custom_allow_credit_sales_as_pos: 1 });
   });
 
   it("a resumed walk-in sale is never credit", async () => {

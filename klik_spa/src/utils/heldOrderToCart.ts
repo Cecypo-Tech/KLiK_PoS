@@ -4,6 +4,7 @@ import { mergeCartLines, mergedOrderIds } from './mergeHeldOrder';
 import { PRICE_APPROVAL_PENDING } from './priceApproval';
 import { transformCustomerInfo } from './transformCustomerInfo';
 import { useCartStore } from '../stores/cartStore';
+import { useProductStore } from '../stores/productStore';
 import { usePOSProfileStore } from '../stores/posProfileStore';
 import { checkoutExtrasFromHeldOrder, heldItemsToCart, tillFlags } from './heldOrderPayload';
 import { toast } from 'react-toastify';
@@ -61,8 +62,24 @@ export function mergeHeldOrderIntoCart(orderId: string, orderData: any, combine:
   if (dropped.length) toast.info(`Not carried over from ${orderId}: ${dropped.join(', ')}.`);
 }
 
+/** Sell the order from the warehouse it was held from; say so, since the till stays on it. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function restoreHeldWarehouse(orderId: string, { warehouse, warehouse_usable }: any): void {
+  const till = usePOSProfileStore.getState();
+  const current = till.warehouse || till.posDetails?.warehouse;
+  if (!warehouse || warehouse === current) return;
+  if (!warehouse_usable) {
+    toast.warning(`${orderId} was held from ${warehouse}. This till will sell it from ${current}.`);
+    return;
+  }
+  till.setWarehouse(warehouse);
+  void useProductStore.getState().fetchProducts(true);
+  toast.info(`Warehouse changed to ${warehouse}, as ${orderId} was held.`);
+}
+
 export async function addHeldOrderToCart(orderId: string): Promise<boolean> {
   const orderData = await fetchHeldOrder(orderId);
+  restoreHeldWarehouse(orderId, orderData);
   return fillCartFromOrder(orderData, (items, customer) => cacheHeldOrder(
     orderId,
     items,
@@ -73,6 +90,7 @@ export async function addHeldOrderToCart(orderId: string): Promise<boolean> {
       priceBreach: Number(orderData.price_breach) || 0,
     },
     { isMpesaOrder: Boolean(orderData.mpesa_order), request: orderData.mpesa_request ?? null },
+    orderData.cart_meta?.sale_type,
   ));
 }
 

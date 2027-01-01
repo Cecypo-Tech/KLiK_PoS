@@ -17,6 +17,7 @@ interface DraftInvoiceCache {
   originalHeldOrderPriceBreach?: number;          // price breach flag as loaded
   originalHeldOrderIsMpesa?: boolean;             // an M-Pesa order kept for its push
   originalHeldOrderMpesaRequest?: MpesaPushInfo | null; // that push, as loaded
+  originalHeldOrderSaleType?: string | null;      // "Credit" or "Cash", as held
   orderDiscountAmount?: number;   // additional discount amount carried over from hold/draft
   remarks?: string;               // a recalled draft invoice's own remarks
 }
@@ -56,6 +57,7 @@ export function cacheHeldOrder(
   orderDiscountAmount = 0,
   approval?: { state?: string | null; priceBreach?: number },
   mpesa?: { isMpesaOrder: boolean; request: MpesaPushInfo | null },
+  saleType?: string | null,
 ): void {
   const cache: DraftInvoiceCache = {
     items,
@@ -68,6 +70,7 @@ export function cacheHeldOrder(
     originalHeldOrderPriceBreach: approval?.priceBreach ?? 0,
     originalHeldOrderIsMpesa: Boolean(mpesa?.isMpesaOrder),
     originalHeldOrderMpesaRequest: mpesa?.request ?? null,
+    originalHeldOrderSaleType: saleType ?? null,
     orderDiscountAmount,
   };
   localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
@@ -188,8 +191,9 @@ export async function loadCachedItemsToCart(): Promise<boolean> {
     cartItems: mappedItems,
     appliedCoupons: [],
     selectedCustomer: cachedData.customer,
-    // A resumed sale starts from the till's default for its own customer, never from the last cart's pick.
-    creditSale: defaultCreditSale(usePOSProfileStore.getState().posDetails, cachedData.customer),
+    // A held order comes back as it was held; any other resumed sale starts from the till's default
+    // for its own customer, never from the last cart's pick.
+    creditSale: defaultCreditSale(usePOSProfileStore.getState().posDetails, cachedData.customer, cachedData.originalHeldOrderSaleType),
     // A recalled draft invoice brings its own discount and nothing else of checkout's: the
     // last sale's delivery charge, person and tax template must not ride along onto it. A
     // held order sets its own checkout state just before this, so it is left alone.
