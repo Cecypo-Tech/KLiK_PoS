@@ -52,6 +52,23 @@ def _active_till():
     return pos_doc if getattr(pos_doc, "name", None) else None
 
 
+def _held_warehouse(so):
+    """The warehouse a held order was sold from, and whether this till and user may sell from it."""
+    from klik_pos.klik_pos.utils import checked_warehouse
+
+    held = so.items[0].warehouse if so.items else None
+    till = _active_till()
+    if not held or not till:
+        return {"warehouse": held, "warehouse_usable": 0}
+    try:
+        # The till as saved: _active_till's warehouse is the one picked for this request.
+        checked_warehouse(frappe.get_cached_doc("POS Profile", till.name), held)
+    except frappe.ValidationError:
+        frappe.clear_last_message()
+        return {"warehouse": held, "warehouse_usable": 0}
+    return {"warehouse": held, "warehouse_usable": 1}
+
+
 def _may_act_on_held_order(so):
     """Whether the caller may see, open, check out or delete this held order.
 
@@ -379,6 +396,8 @@ def _build_cart_meta(data, parsed_items, business_type, salesperson, tax_id,
         "customer": customer_data,
         # The list the cart was on; the held order records it (if the cashier may use it).
         "selling_price_list": (data.get("selling_price_list") or None) if isinstance(data, dict) else None,
+        # Credit or Cash as held, for the till to restore; the invoice takes its own from checkout.
+        "sale_type": data.get("sale_type") if isinstance(data, dict) else None,
         "walkin_name": data.get("walkin_name") if isinstance(data, dict) else None,
         "walkin_phone": data.get("walkin_phone") if isinstance(data, dict) else None,
         "extra_fields": _parse_extra_fields(data),
@@ -715,7 +734,11 @@ def get_held_order_details(order_id):
             }
             for i, row in enumerate(so.items)
         ]
-        split_held_items(lines, None if so.get("custom_klik_mpesa_order") else _active_till())
+        till = _active_till()
+        held_at = _held_warehouse(so)
+        if till and held_at["warehouse_usable"]:
+            till.warehouse = held_at["warehouse"]
+        split_held_items(lines, None if so.get("custom_klik_mpesa_order") else till)
 
         items = []
         for i, (row, line) in enumerate(zip(so.items, lines)):
@@ -755,6 +778,7 @@ def get_held_order_details(order_id):
             "currency": so.currency,
             "discount_amount": flt(so.discount_amount or 0),
             "apply_discount_on": so.apply_discount_on or "",
+            **held_at,
             **_approval_fields(so),
             **_mpesa_fields(so),
         }

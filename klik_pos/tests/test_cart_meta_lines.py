@@ -43,3 +43,8 @@ class TestCartMetaLines(unittest.TestCase):
 		data = {"customer": {"id": "x"}, "items": [{"id": "PEN", "item_code": "PEN", "quantity": 1, "price": 10}]}
 		meta = _build_cart_meta(data, _parsed_items(data), "B2C", None, None, 0, None, None, 0)
 		self.assertEqual(meta["itemLines"][0]["item_code"], "PEN")
+
+	def test_the_sale_type_is_kept(self):
+		data = {"customer": {"id": "x"}, "items": [{"id": "PEN", "item_code": "PEN", "quantity": 1, "price": 10}], "sale_type": "Credit"}
+		meta = _build_cart_meta(data, _parsed_items(data), "B2C", None, None, 0, None, None, 0)
+		self.assertEqual(meta["sale_type"], "Credit")
