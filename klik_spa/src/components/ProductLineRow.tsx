@@ -5,6 +5,7 @@ import type { MenuItem } from "../../types"
 import ProductTooltip from "./ProductTooltip"
 import { itemCostCell, type CostMode } from "../utils/costDisplay"
 import { formatCurrencyWithSymbol } from "../utils/currency"
+import { formatNumber } from "../utils/numberInput"
 import { useCartStore } from "../stores/cartStore"
 import { isItemOutOfStock } from "../utils/stock"
 import { formatAvailability } from "../utils/availability"
@@ -71,7 +72,7 @@ function ProductLineRow({
   // Beside a VAT-inclusive Rate the cost is shown VAT-inclusive too, so the two columns
   // compare directly; the hover gives the other cost (valuation or last purchase).
   const { text: formattedCostPrice, title: costTitle } = itemCostCell(item, costDisplayMode, (n) =>
-    formatCurrencyWithSymbol(n, item.currency_symbol))
+    formatNumber(n, "money")) // no symbol: the column is one of twelve, and Rate beside it has it
   const thumb = isMobile ? 32 : 28
   const image = (
     item.image ? (
@@ -243,7 +244,7 @@ function ProductLineRow({
         <>
           {showCostColumn && (
             <div className={`col-span-1 flex items-center justify-end ${isDisabled ? "opacity-60" : ""}`}>
-              <span title={costTitle} className="text-xs font-normal text-gray-400 dark:text-gray-500 tabular-nums">
+              <span title={costTitle} className="whitespace-nowrap text-xs font-normal text-gray-400 dark:text-gray-500 tabular-nums">
                 {formattedCostPrice}
               </span>
             </div>

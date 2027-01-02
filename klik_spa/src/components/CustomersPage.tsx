@@ -224,24 +224,24 @@ export default function CustomersPage() {
   }
 
   const renderCustomerTable = () => (
-    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+    <table className="stack-rows min-w-full divide-y divide-gray-200 dark:divide-gray-700">
       <thead className="bg-gray-50 dark:bg-gray-700">
         <tr>
-          <th className={`${headerCell} text-left`}>
+          <th className={`stack-sort ${headerCell} text-left`}>
             <SortableHeaderButton label="Customer" sortKey="name" activeKey={customerSortKey} direction={customerSortDirection} onSort={toggleCustomerSort} />
           </th>
           <th className={`${headerCell} text-left`}>Contact</th>
-          <th className={`${headerCell} text-right`}>
+          <th className={`stack-sort ${headerCell} text-right`}>
             <span className="inline-flex w-full justify-end">
               <SortableHeaderButton label="Orders" sortKey="orders" activeKey={customerSortKey} direction={customerSortDirection} onSort={toggleCustomerSort} />
             </span>
           </th>
-          <th className={`${headerCell} text-right`}>
+          <th className={`stack-sort ${headerCell} text-right`}>
             <span className="inline-flex w-full justify-end">
               <SortableHeaderButton label="Total Value" sortKey="totalValue" activeKey={customerSortKey} direction={customerSortDirection} onSort={toggleCustomerSort} />
             </span>
           </th>
-          <th className={`${headerCell} text-left`}>
+          <th className={`stack-sort ${headerCell} text-left`}>
             <SortableHeaderButton label="Last Visit" sortKey="lastVisit" activeKey={customerSortKey} direction={customerSortDirection} onSort={toggleCustomerSort} />
           </th>
           <th className={`${headerCell} text-right`}>Actions</th>
@@ -254,7 +254,7 @@ export default function CustomersPage() {
             className="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
             onClick={() => navigate(`/customers/${customer.id}`)}
           >
-            <td className="px-4 py-2.5 whitespace-nowrap">
+            <td className="stack-full px-4 py-2.5 whitespace-nowrap">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-8 h-8 bg-beveren-600 rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="text-white font-medium text-xs">{getInitials(customer.name)}</span>
@@ -270,16 +270,16 @@ export default function CustomersPage() {
                 {renderContactIcon(customer.email, "mailto:", Mail, "email")}
               </div>
             </td>
-            <td className="px-4 py-2.5 whitespace-nowrap text-right text-sm tabular-nums text-gray-900 dark:text-white">
+            <td data-label="Orders" className="px-4 py-2.5 whitespace-nowrap text-right text-sm tabular-nums text-gray-900 dark:text-white">
               {Number(customer.totalOrders || 0)}
             </td>
             <td className="px-4 py-2.5 whitespace-nowrap text-right text-sm font-medium tabular-nums text-gray-900 dark:text-white">
               {formatCurrencyWithSymbol(Number(customer.totalSpent || 0), customer.defaultCurrency || customer.companyCurrency)}
             </td>
-            <td className="px-4 py-2.5 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+            <td data-label="Last visit" className="px-4 py-2.5 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
               {customer.lastVisit ? formatDate(customer.lastVisit) : 'Never'}
             </td>
-            <td className="px-4 py-2.5 whitespace-nowrap text-right text-sm font-medium">
+            <td className="stack-full px-4 py-2.5 whitespace-nowrap text-right text-sm font-medium">
               <div className="flex items-center justify-end gap-1">
                 <button
                   onClick={(e) => {
