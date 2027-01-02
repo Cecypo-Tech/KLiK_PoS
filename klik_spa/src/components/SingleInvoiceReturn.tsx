@@ -16,6 +16,7 @@ import { cashRefundModes, defaultCashRefundMode } from "../utils/returnModes";
 import { createPartialReturn, type FixedCharge, type ReturnCredit, type ReturnItem } from "../services/returnService";
 import { fixedChargeReturned, returnedValue, returnedValueWithTax, returnsAnyFixedCharge } from "../utils/returnFixedCharges";
 import { lineKey, withReturnQty } from "../utils/returnLines";
+import { getItemDisplayName } from "../utils/itemDisplayName";
 import { getInvoiceDetails } from "../services/salesInvoice";
 import { returnNotice } from "../utils/returnNotice";
 import StepperInput, { NO_NATIVE_SPINNER } from "./common/StepperInput";
@@ -45,6 +46,8 @@ export default function SingleInvoiceReturn({
 
   // Currency from invoice or POS profile
   const { posDetails } = usePOSProfileStore();
+  // The same setting that gives the sales form its Code column.
+  const showCode = !!posDetails?.custom_show_item_code_in_product_list;
   const currency = (invoice && (invoice.currency || invoice.company_currency)) || posDetails?.currency || 'USD';
   const currencySymbol = getCurrencySymbol(currency);
 
@@ -310,8 +313,8 @@ export default function SingleInvoiceReturn({
       <div className="bg-white dark:bg-gray-800 rounded-xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-6 py-3 bg-beveren-100 dark:bg-orange-900/20 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
+          <div className="flex items-center gap-x-3 gap-y-2 max-md:flex-wrap">
+            <div className="flex flex-1 min-w-0 items-center space-x-3">
               <div className="p-2 bg-orange-100 dark:bg-orange-900/40 rounded-lg">
                 <RotateCcw className="w-6 h-6 text-orange-600 dark:text-orange-400" />
               </div>
@@ -324,6 +327,24 @@ export default function SingleInvoiceReturn({
                 </p>
               </div>
             </div>
+            {!voucher && !loadingReturnData && (
+              <div className="flex items-center gap-2 md:mr-2 max-md:order-last max-md:w-full">
+                <button
+                  type="button"
+                  onClick={handleReturnAllItems}
+                  className="px-3 py-1.5 max-md:py-2.5 border text-xs font-medium whitespace-nowrap rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 border-orange-300 dark:border-orange-700 bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-900/60"
+                >
+                  Return All Available
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearAll}
+                  className="px-3 py-1.5 max-md:py-2.5 border text-xs font-medium whitespace-nowrap rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                >
+                  Clear All
+                </button>
+              </div>
+            )}
             <button
               aria-label="Close"
               onClick={voucher ? finishVoucher : onClose}
@@ -365,31 +386,18 @@ export default function SingleInvoiceReturn({
             </div>
           ) : (
             <>
-              {/* Action Buttons */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center space-x-3">
-                  <button
-                    onClick={handleReturnAllItems}
-                    className="px-4 py-2 bg-orange-100 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300 rounded-lg hover:bg-orange-200 dark:hover:bg-orange-900/40 transition-colors text-sm font-medium"
-                  >
-                    Return All Available
-                  </button>
-                  <button
-                    onClick={handleClearAll}
-                    className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium"
-                  >
-                    Clear All
-                  </button>
-                </div>
-              </div>
-
               {/* Items Table */}
               <div className="bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="stack-rows w-full">
                     <thead className="bg-gray-100 dark:bg-gray-600">
                       <tr>
-                        <th className="w-full pl-4 pr-2 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                        {showCode && (
+                          <th className="pl-4 pr-2 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                            Code
+                          </th>
+                        )}
+                        <th className={`w-full ${showCode ? "pl-2" : "pl-4"} pr-2 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap`}>
                           Item
                         </th>
                         <th className="px-2 py-2 text-right text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
@@ -415,9 +423,17 @@ export default function SingleInvoiceReturn({
                     <tbody className="divide-y divide-gray-200 dark:divide-gray-600">
                       {returnItems.map((item) => (
                         <tr key={lineKey(item)} className="max-md:grid-cols-3! hover:bg-gray-100 dark:hover:bg-gray-600">
-                          <td className="stack-full pl-4 pr-2 py-1.5 text-sm leading-snug">
-                            <span className="font-medium text-gray-900 dark:text-white">{item.item_name}</span>{" "}
-                            <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{item.item_code}</span>
+                          {showCode && (
+                            <td className="pl-4 pr-2 py-1.5 text-sm leading-snug md:whitespace-nowrap text-gray-900 dark:text-white">
+                              {item.item_code}
+                            </td>
+                          )}
+                          <td className={`${showCode ? "max-md:col-span-2 pl-2" : "stack-full pl-4"} pr-2 py-1.5 text-sm leading-snug font-medium text-gray-900 dark:text-white`}>
+                            {/* item.name is the sale line's id here, so only these two are passed. */}
+                            {getItemDisplayName(
+                              { item_name: item.item_name, item_code: item.item_code },
+                              !showCode && !!posDetails?.custom_use_item_code_as_display_name,
+                            )}
                           </td>
                           <td data-label="Sold" className="px-2 py-1.5 text-right text-sm tabular-nums whitespace-nowrap text-gray-900 dark:text-white">
                             {item.qty}
@@ -476,7 +492,8 @@ export default function SingleInvoiceReturn({
                         const returned = fixedChargeReturned(charge, returnBasis);
                         return (
                           <tr key={`fee:${charge.account_head}`} className="max-md:grid-cols-3! hover:bg-gray-100 dark:hover:bg-gray-600">
-                            <td className="stack-full pl-4 pr-2 py-1.5 text-sm leading-snug">
+                            {showCode && <td className="max-md:hidden!" />}
+                            <td className={`stack-full ${showCode ? "pl-2" : "pl-4"} pr-2 py-1.5 text-sm leading-snug`}>
                               <span className="font-medium text-gray-900 dark:text-white">{charge.description}</span>{" "}
                               <span className="text-xs text-gray-500 dark:text-gray-400">
                                 {charge.reversed_by ? `Reversed on ${charge.reversed_by}` : "Delivery charge"}
