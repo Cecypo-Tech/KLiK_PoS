@@ -64,7 +64,7 @@ describe("LineGrid", () => {
     try {
       const html = render([los], { custom_enable_loss_of_sale: 1 });
       expect(html).not.toContain(">Disc %</th>");
-      expect(html).not.toContain('aria-label="Remove line"');
+      expect(html).toMatch(/<td class="md:hidden"><button[^>]*aria-label="Remove line"/); // phones only
       expect(html).toContain('colSpan="5"');
       expect(html).toMatch(/Apple<\/div><div class="xl:hidden"><span[^>]*>LoS 6<\/span>/);
     } finally {

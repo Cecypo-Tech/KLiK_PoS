@@ -698,7 +698,7 @@ export const CustomerSearchSection = ({
   // Warehouse first (where the stock comes from), then price list. A till that cannot switch
   // warehouse still shows which one it sells from, in the same place.
   const pickers = (allowWarehouseChange || fixedWarehouse || allowPriceListSwitching) && (
-    <div className={bar ? "flex flex-[2] max-w-md gap-2" : "mt-2 flex gap-2"}>
+    <div className={bar ? "flex flex-[2] max-w-md gap-2 max-md:basis-full max-md:max-w-none" : "mt-2 flex gap-2"}>
       {allowWarehouseChange ? (
         <label className={`relative flex-1 ${bar ? "min-w-[7.5rem]" : "min-w-0"}`} title="Warehouse">
           <Warehouse className={PICKER_ICON} aria-hidden />
@@ -747,12 +747,12 @@ export const CustomerSearchSection = ({
 
   const sideBtn = `flex-shrink-0 ${bar ? "w-9 rounded-lg" : "w-10 rounded-xl"} border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-beveren-600 dark:text-beveren-400 hover:border-beveren-400 hover:bg-beveren-50 dark:hover:bg-beveren-900/30 transition-colors flex items-center justify-center`;
   const containerClass = bar
-    ? "flex min-w-0 flex-1 items-center gap-2"
+    ? "flex min-w-0 flex-1 items-center gap-2 max-md:order-last max-md:basis-full max-md:flex-wrap" // phone: its own rows
     : !isMobile ? "relative" : "flex-shrink-0 p-4 border-b border-gray-100 dark:border-gray-700";
 
   return (
     <div className={containerClass}>
-      <div className={`flex items-stretch gap-2 ${bar ? "min-w-[10rem] flex-[3] max-w-md" : ""}`}>
+      <div className={`flex items-stretch gap-2 ${bar ? "min-w-[10rem] flex-[3] max-w-md max-md:basis-full max-md:max-w-none" : ""}`}>
       <div ref={containerRef} className="relative flex-1 min-w-0">
         <div
           id="pos-customer-btn"

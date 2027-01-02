@@ -72,7 +72,7 @@ export default function MobilePaymentPage() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 pb-20">
+      <div className="flex-1 min-h-0 pb-20">
         <PaymentDialog
           isOpen={true}
           onClose={handleClose}

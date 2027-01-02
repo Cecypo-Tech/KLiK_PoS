@@ -22,9 +22,9 @@ export function DateRangeFilter({
   size?: string;
   className?: string;
 }) {
-  const input = `min-w-0 flex-1 sm:flex-none sm:w-36 px-2 ${size} ${FIELD} bg-white dark:bg-gray-700 dark:[color-scheme:dark]`;
+  const input = `min-w-[8.5rem] flex-1 sm:min-w-0 sm:flex-none sm:w-36 px-2 ${size} ${FIELD} bg-white dark:bg-gray-700 dark:[color-scheme:dark]`;
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <div className={`flex flex-wrap items-center gap-2 max-sm:w-full ${className}`}>
       <input
         type="date"
         aria-label="From date"

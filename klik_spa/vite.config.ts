@@ -20,6 +20,10 @@ export default defineConfig({
 		outDir: '../klik_pos/public/klik_spa',
 		emptyOutDir: true,
 		target: 'es2015',
+		// Tailwind's oklch() colours need Chrome 111; older tablets dropped them and Submit went
+		// white on white. Lightning CSS writes an sRGB fallback first, the original after it.
+		cssTarget: 'chrome99',
+		cssMinify: 'lightningcss',
 	},
 });
 

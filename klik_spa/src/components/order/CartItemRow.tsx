@@ -12,7 +12,7 @@ import { useCartStore } from "../../stores/cartStore";
 import { usePOSProfileStore } from "../../stores/posProfileStore";
 import ProductDetailsModal from "../ProductDetailsModal";
 import DescriptionDialog from "./DescriptionDialog";
-import { CART_ROW_GRID } from "./cartTableLayout";
+import { CART_ROW_GRID, CART_ROW_GRID_TOUCH } from "./cartTableLayout";
 import { getEffectiveDisplayRate, getEffectiveItemRate, getExclusiveTaxRateForItem, getCartRowPctBasis, getPreDiscountRate } from "../../utils/cartPricing";
 import { getCartNetWeight } from "../../utils/cartWeight";
 import { formatNumber } from "../../utils/numberInput";
@@ -998,27 +998,27 @@ export const CartItemRow = ({
               )}
               <button
                 onClick={(e) => { e.stopPropagation(); setShowDescriptionDialog(true); }}
-                className={`${isMobile ? "w-7 h-7" : "w-5 h-5"} rounded flex items-center justify-center text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-700 dark:hover:text-gray-200 transition-colors`}
+                className={`${isMobile ? "w-10 h-10" : "w-5 h-5"} rounded flex items-center justify-center text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-700 dark:hover:text-gray-200 transition-colors`}
                 title="Edit description"
                 aria-label="Edit description"
               >
-                <Pencil size={isMobile ? 13 : 11} />
+                <Pencil size={isMobile ? 18 : 11} />
               </button>
               <button
                 onClick={(e) => { e.stopPropagation(); setShowProductModal(true); }}
-                className={`${isMobile ? "w-7 h-7" : "w-5 h-5"} rounded flex items-center justify-center text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-700 dark:hover:text-gray-200 transition-colors`}
+                className={`${isMobile ? "w-10 h-10" : "w-5 h-5"} rounded flex items-center justify-center text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-700 dark:hover:text-gray-200 transition-colors`}
                 title="View full details"
                 aria-label="View full details"
               >
-                <Eye size={isMobile ? 14 : 12} />
+                <Eye size={isMobile ? 18 : 12} />
               </button>
               <button
                 onClick={(e) => { e.stopPropagation(); onRemoveItem?.(item.id); }}
-                className={`${isMobile ? "w-7 h-7" : "w-5 h-5"} rounded flex items-center justify-center text-gray-400 dark:text-gray-500 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-colors`}
+                className={`${isMobile ? "w-10 h-10" : "w-5 h-5"} rounded flex items-center justify-center text-gray-400 dark:text-gray-500 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-colors`}
                 title="Remove item"
                 aria-label="Remove item"
               >
-                <X size={isMobile ? 15 : 13} />
+                <X size={isMobile ? 18 : 13} />
               </button>
             </div>
           </div>
@@ -1026,7 +1026,7 @@ export const CartItemRow = ({
           {/* Row B: price-list quick-switcher on the left, qty/rate/total on one line to the
               right - reuses CART_ROW_GRID so this row still lines up under the cart header's
               Qty/Rate/Total columns. */}
-          <div className={`${CART_ROW_GRID} mt-1`}>
+          <div className={`${isMobile ? CART_ROW_GRID_TOUCH : CART_ROW_GRID} mt-1`}>
             {/* Quick Switch Price: one compact trigger; the choices drop down in the same popup
                 the item list's '*' shortcut uses, instead of a pill per price list. */}
             <div className="min-w-0">
@@ -1039,11 +1039,11 @@ export const CartItemRow = ({
               <button
                 onClick={(e) => { e.stopPropagation(); adjustQuantity(item.id, -1); }}
                 className={`${
-                  isMobile ? "w-7 h-7" : "w-6 h-6"
+                  isMobile ? "w-10 h-10" : "w-6 h-6"
                 } rounded-full flex items-center justify-center text-gray-400 dark:text-gray-500 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-500 dark:hover:text-red-400 transition-colors`}
                 aria-label="Decrease quantity"
               >
-                <Minus size={isMobile ? 12 : 10} />
+                <Minus size={isMobile ? 18 : 10} />
               </button>
               <NumberField
                 kind="qty"
@@ -1057,7 +1057,7 @@ export const CartItemRow = ({
               <button
                 type="button"
                 onClick={cycleUom}
-                className="max-w-[2.5rem] truncate px-1 text-[10px] font-medium text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-600 hover:text-beveren-600 dark:hover:text-beveren-400"
+                className={`max-w-[2.5rem] truncate px-1 ${isMobile ? "h-10 text-xs" : "text-[10px]"} font-medium text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-600 hover:text-beveren-600 dark:hover:text-beveren-400`}
                 title={item.uom ? `Unit: ${item.uom} (click for the next unit)` : "Change unit"}
               >
                 {item.uom || "Nos"}
@@ -1065,17 +1065,17 @@ export const CartItemRow = ({
               <button
                 onClick={(e) => { e.stopPropagation(); adjustQuantity(item.id, 1); }}
                 className={`${
-                  isMobile ? "w-7 h-7" : "w-6 h-6"
+                  isMobile ? "w-10 h-10" : "w-6 h-6"
                 } rounded-full flex items-center justify-center text-gray-400 dark:text-gray-500 hover:bg-green-50 dark:hover:bg-green-900/30 hover:text-green-600 dark:hover:text-green-400 transition-colors`}
                 aria-label="Increase quantity"
               >
-                <Plus size={isMobile ? 12 : 10} />
+                <Plus size={isMobile ? 18 : 10} />
               </button>
               </div>
             </div>
 
             {/* Rate */}
-            <p className="@max-[20rem]:hidden text-right text-xs text-gray-500 dark:text-gray-400 tabular-nums whitespace-nowrap">
+            <p className={`${isMobile ? "hidden" : ""} @max-[20rem]:hidden text-right text-xs text-gray-500 dark:text-gray-400 tabular-nums whitespace-nowrap`}>
               {formatCurrencyWithSymbol(discountedPrice, currency_symbol)}
             </p>
 
@@ -1093,6 +1093,9 @@ export const CartItemRow = ({
               >
                 {formatCurrencyWithSymbol(discountedTotal !== originalTotal ? discountedTotal : amount, currency_symbol)}
               </p>
+              {isMobile ? (
+                <p className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">@ {formatNumber(discountedPrice, "money")}</p>
+              ) : null}
             </div>
           </div>
         </div>

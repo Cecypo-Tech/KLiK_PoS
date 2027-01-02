@@ -3061,7 +3061,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
 
   if (isMobile) {
     return (
-      <div className={isFullPage ? "h-full bg-white dark:bg-gray-900 flex flex-col overflow-hidden" : "fixed inset-0 bg-white dark:bg-gray-900 z-50 flex flex-col overflow-hidden"}>
+      <div className={isFullPage ? "h-full bg-white dark:bg-gray-900 flex flex-col overflow-hidden" : "fixed inset-0 bg-white dark:bg-gray-900 z-[60] flex flex-col overflow-hidden"}>
         {!isFullPage && (
           <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center justify-between z-10">
             <h1 className="text-lg font-semibold text-gray-900 dark:text-white">
@@ -3079,7 +3079,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
           </div>
         )}
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-          <div className="p-4 space-y-4 [padding-bottom:calc(8rem+env(safe-area-inset-bottom))]">
+          <div className="p-4 space-y-4">
             {invoiceSubmitted ? (
               <div className="space-y-4">
                 <div className="flex items-center justify-center space-x-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
@@ -3258,56 +3258,65 @@ export default function PaymentDialog(props: PaymentDialogProps) {
                       <p className="mt-1">{reconciliation.message}</p>
                     </div>
                   )}
-                  {!holdOnly && (
-                  <button id="pos-payment-submit-btn" onClick={handleCompletePayment} disabled={isActionButtonDisabled()} className={`w-full py-4 rounded-lg font-semibold disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-gray-700 dark:disabled:text-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2 ${isB2B ? "bg-blue-600 hover:bg-blue-700 text-white" : "bg-green-600 hover:bg-green-700 text-white"}`}>
-                    {isProcessingPayment ? (
-                      <>
-                        <Loader2 size={20} className="animate-spin" />
-                        <span>{getActionButtonText()}</span>
-                      </>
-                    ) : (
-                      <span>{getActionButtonText()}</span>
-                    )}
-                  </button>
-                  )}
-                  {submitHint && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{submitHint}</p>}
-                  {hasActiveMpesaPayment && !holdOnly && (
-                    <button
-                      type="button"
-                      onClick={() => void handleOpenMpesaOptions()}
-                      disabled={isMpesaButtonDisabled()}
-                      className="w-full py-4 rounded-lg font-semibold border border-emerald-600 text-emerald-700 disabled:border-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed hover:bg-emerald-50 transition-colors"
-                    >
-                      {getMpesaButtonText()}
-                    </button>
-                  )}
-
-                  <div className={`grid ${allow_holding_invoices ? "grid-cols-2" : "grid-cols-1"} gap-3`}>
-                    <button
-                      onClick={() => closeDialog(false)}
-                      disabled={isProcessingPayment || isHoldingOrder}
-                      className="py-3 px-4 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <span>Cancel</span>
-                    </button>
-                    {allow_holding_invoices && (
-                      <button onClick={handleHoldOrder} disabled={invoiceSubmitted || isProcessingPayment || isHoldingOrder} className={`py-3 px-4 border border-orange-500 text-orange-600 dark:text-orange-400 rounded-lg font-medium hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors flex items-center justify-center space-x-2 ${invoiceSubmitted || isProcessingPayment || isHoldingOrder ? "cursor-not-allowed opacity-50" : ""}`}>
-                        {isHoldingOrder ? (
-                          <>
-                            <Loader2 size={16} className="animate-spin" />
-                            <span>Holding...</span>
-                          </>
-                        ) : (
-                          <span>{needsPriceApproval ? "Hold for approval" : "Hold"}</span>
-                        )}
-                      </button>
-                    )}
-                  </div>
                 </div>
               </>
             )}
           </div>
         </div>
+        {/* Always in reach: everything above scrolls, these do not. */}
+        {!invoiceSubmitted && (
+          <div className="shrink-0 space-y-2 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 pt-3 [padding-bottom:calc(0.75rem+env(safe-area-inset-bottom))]">
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm text-gray-600 dark:text-gray-400">To pay</span>
+              <span className="text-lg font-semibold tabular-nums text-gray-900 dark:text-white">{formatCurrencyWithSymbol(checkoutPayableTotal, displayCurrencySymbol)}</span>
+            </div>
+            {!holdOnly && (
+            <button id="pos-payment-submit-btn" onClick={handleCompletePayment} disabled={isActionButtonDisabled()} className={`w-full h-12 rounded-lg font-semibold disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-gray-700 dark:disabled:text-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2 ${isB2B ? "bg-blue-600 hover:bg-blue-700 text-white" : "bg-green-600 hover:bg-green-700 text-white"}`}>
+              {isProcessingPayment ? (
+                <>
+                  <Loader2 size={20} className="animate-spin" />
+                  <span>{getActionButtonText()}</span>
+                </>
+              ) : (
+                <span>{getActionButtonText()}</span>
+              )}
+            </button>
+            )}
+            {submitHint && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{submitHint}</p>}
+            {hasActiveMpesaPayment && !holdOnly && (
+              <button
+                type="button"
+                onClick={() => void handleOpenMpesaOptions()}
+                disabled={isMpesaButtonDisabled()}
+                className="w-full h-12 rounded-lg font-semibold border border-emerald-600 text-emerald-700 disabled:border-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed hover:bg-emerald-50 transition-colors"
+              >
+                {getMpesaButtonText()}
+              </button>
+            )}
+
+            <div className={`grid ${allow_holding_invoices ? "grid-cols-2" : "grid-cols-1"} gap-3`}>
+              <button
+                onClick={() => closeDialog(false)}
+                disabled={isProcessingPayment || isHoldingOrder}
+                className="h-11 px-4 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span>Cancel</span>
+              </button>
+              {allow_holding_invoices && (
+                <button onClick={handleHoldOrder} disabled={invoiceSubmitted || isProcessingPayment || isHoldingOrder} className={`h-11 px-4 border border-orange-500 text-orange-600 dark:text-orange-400 rounded-lg font-medium hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors flex items-center justify-center space-x-2 ${invoiceSubmitted || isProcessingPayment || isHoldingOrder ? "cursor-not-allowed opacity-50" : ""}`}>
+                  {isHoldingOrder ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" />
+                      <span>Holding...</span>
+                    </>
+                  ) : (
+                    <span>{needsPriceApproval ? "Hold for approval" : "Hold"}</span>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
         <MpesaOptionsModal
           isOpen={showMpesaPanel}
           modeOfPayment={getActiveMpesaPayment()?.method || "M-Pesa"}
