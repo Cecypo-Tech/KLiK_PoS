@@ -1,3 +1,6 @@
+import BottomNavigation from "../components/BottomNavigation";
+import StatCard from "../components/StatCard";
+import { PAGE_HEADER } from "../utils/pageStyles";
 import { getStatusBadge } from "../utils/statusBadge";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -54,6 +57,7 @@ import { PaymentDetails } from "../components/invoice/PaymentDetails";
 import { ReturnLinks } from "../components/invoice/ReturnLinks";
 import AddCustomerModal from "../components/customer/AddCustomerModal";
 import { useCartStore } from "../stores/cartStore";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import CustomerPaymentEntryModal from "../components/customer/CustomerPaymentEntryModal";
 
 export default function InvoiceViewPage() {
@@ -70,6 +74,7 @@ export default function InvoiceViewPage() {
   );
   const canProcessReturns = ![0, "0", false].includes(posDetails?.custom_allow_return as 0 | "0" | false);
   const navigate = useNavigate()
+  const isPhone = useMediaQuery("(max-width: 767px)")
 
   // PaymentDialog state for sharing
   const [showPaymentDialog, setShowPaymentDialog] = useState(false)
@@ -395,20 +400,20 @@ export default function InvoiceViewPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex pb-2">
-      <div className="flex-1 flex flex-col overflow-hidden ml-20">
+      <div className="flex-1 min-w-0 flex flex-col lg:overflow-hidden lg:ml-20">
         {/* Header */}
-        <div className="fixed top-0 left-20 right-0 z-50 bg-beveren-50 dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-          <div className="px-6 py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
+        <div className={`sticky lg:fixed top-0 lg:left-20 right-0 z-50 ${PAGE_HEADER}`}>
+          <div className="px-3 py-2 sm:px-6">
+            <div className="flex items-center justify-between max-md:flex-col max-md:items-stretch max-md:gap-1">
+              <div className="flex min-w-0 items-center space-x-2 md:space-x-4">
                 <button
                   onClick={handleBackClick}
                   className="p-2 text-gray-600 dark:text-gray-400 hover:bg-beveren-200 dark:hover:bg-gray-700 rounded-lg"
                 >
                   <ArrowLeft size={20} />
                 </button>
-                <div>
-                  <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                <div className="min-w-0 max-md:flex-1">
+                  <h1 className="text-lg lg:text-xl font-bold text-gray-900 dark:text-white [overflow-wrap:anywhere]">
                     Invoice {invoice.name || invoice.id}
                   </h1>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -421,8 +426,8 @@ export default function InvoiceViewPage() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center space-x-3">
+              {/* Action Buttons: finger-sized and without the hover labels on a phone */}
+              <div className="flex items-center md:space-x-3 max-md:flex-wrap max-md:[&_button]:inline-flex max-md:[&_button]:min-h-11 max-md:[&_button]:min-w-11 max-md:[&_button]:items-center max-md:[&_button]:justify-center max-md:[&_button]:gap-1 max-md:[&_button>.absolute]:hidden">
                 <div className="sr-only">
                              {/* @ts-expect-error just ignore */}
 
@@ -503,7 +508,7 @@ export default function InvoiceViewPage() {
                            {/* @ts-expect-error just ignore */}
                 {canProcessReturns && ["Paid", "Unpaid", "Overdue", "Partly Paid", "Credit Note Issued"].includes(invoice.status) && !invoice.is_return && hasReturnableItems() && (
                   <>
-                    <div className="w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
+                    <div className="max-md:hidden w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
 
                     <button
                       className="group relative p-2 text-orange-600 hover:bg-orange-100 dark:text-orange-400 dark:hover:bg-orange-900 rounded-lg transition-all duration-200"
@@ -516,6 +521,7 @@ export default function InvoiceViewPage() {
                       }}
                     >
                       <RotateCcw size={20} />
+                      <span className="md:hidden text-sm font-medium">Return</span>
                       <span className="absolute top-full left-1/2 transform -translate-x-1/2 mt-0.5 px-2 py-1 text-xs text-gray-600 dark:text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">
                         Return Items (Single Invoice)
                       </span>
@@ -544,7 +550,8 @@ export default function InvoiceViewPage() {
                 {/* Delete Button for Draft Invoices */}
                 {isDraftInvoice && (
                   <>
-                    <div className="w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
+                    {/* On a phone: a line break, so Edit and Submit stay side by side */}
+                    <div className="w-px h-6 max-md:h-0 max-md:w-full bg-gray-300 dark:bg-gray-600"></div>
                     <button
                       className="group relative p-2 text-blue-600 hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-900 rounded-lg transition-all duration-200"
                       onClick={() => {
@@ -552,6 +559,7 @@ export default function InvoiceViewPage() {
                       }}
                     >
                       <Edit size={20} />
+                      <span className="md:hidden text-sm font-medium">Edit</span>
                       <span className="absolute top-full left-1/2 transform -translate-x-1/2 mt-0.5 px-2 py-1 text-xs text-gray-600 dark:text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">
                         Edit Draft Invoice
                       </span>
@@ -563,6 +571,7 @@ export default function InvoiceViewPage() {
                       }}
                     >
                       <Check size={20} />
+                      <span className="md:hidden text-sm font-medium">Submit</span>
                       <span className="absolute top-full left-1/2 transform -translate-x-1/2 mt-0.5 px-2 py-1 text-xs text-gray-600 dark:text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">
                         Submit Draft Invoice
                       </span>
@@ -575,20 +584,21 @@ export default function InvoiceViewPage() {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 pt-20 pb-20 overflow-auto">
-          <div className="max-w-7xl mx-auto px-6 py-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="flex-1 lg:pt-20 pb-20 lg:overflow-auto">
+          <div className="max-w-7xl mx-auto px-3 pt-4 pb-6 sm:px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
               {/* Invoice Details - 70% */}
-              <div className="lg:col-span-2">
+              <div className="min-w-0 lg:col-span-2">
                 <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
                   {/* Invoice Header */}
-                  <div className="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
+                  <div className="px-4 py-3 sm:px-6 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
                     <div className="flex justify-between items-start">
-                      <div>
+                      {/* On a phone the page's own header, just above, already says which invoice. */}
+                      <div className="max-md:hidden">
                         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">INVOICE</h2>
                         <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">#{invoice.name || invoice.id}</p>
                       </div>
-                      <div className="text-right">
+                      <div className="md:text-right">
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{invoice.company}</h3>
                         <p className="text-sm text-gray-600 dark:text-gray-400">{invoice.company_address_doc?.address_line1}</p>
                         <p className="text-sm text-gray-600 dark:text-gray-400">{invoice.company_address_doc?.county}</p>
@@ -598,8 +608,8 @@ export default function InvoiceViewPage() {
                   </div>
 
                   {/* Invoice Info */}
-                  <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-600">
-                    <div className="grid grid-cols-2 gap-8">
+                  <div className="px-4 py-3 sm:px-6 border-b border-gray-200 dark:border-gray-600">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-8">
                       <div>
                         <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Bill To:</h4>
                         <p className="text-sm text-gray-900 dark:text-white font-medium">{invoice.customer}</p>
@@ -638,40 +648,40 @@ export default function InvoiceViewPage() {
 
                   {/* Items Table */}
                   <div className="overflow-x-auto">
-                    <table className="w-full">
+                    <table className="stack-rows w-full">
                       <thead className="bg-gray-50 dark:bg-gray-700">
                         <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                             Item
                           </th>
-                          <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400">
                             Qty
                           </th>
-                          <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400">
                             Price
                           </th>
-                          <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400">
                             Total
                           </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200 dark:divide-gray-600">
                         {invoice.items?.map((item, index) => (
-                          <tr key={index}>
-                            <td className="px-6 py-4">
+                          <tr key={index} className="max-md:grid-cols-[minmax(0,1fr)_auto]! max-md:px-4!">
+                            <td className="px-6 py-4 max-md:order-1">
                               <div>
                                 <div className="text-sm font-medium text-gray-900 dark:text-white">{item.item_name}</div>
                                 <div className="text-sm text-gray-500 dark:text-gray-400">Code: {item.item_code}</div>
                                 <div className="text-sm text-gray-500 dark:text-gray-400 capitalize">{item.category}</div>
                               </div>
                             </td>
-                            <td className="px-6 py-4 text-center text-sm text-gray-900 dark:text-white">
+                            <td data-label="Qty" className="max-md:order-3 px-6 py-4 text-center text-sm text-gray-900 dark:text-white">
                               {item.qty}
                             </td>
-                            <td className="px-6 py-4 text-right text-sm text-gray-900 dark:text-white">
+                            <td data-label="at" className="max-md:order-4 max-md:text-right! px-6 py-4 text-right text-sm text-gray-900 dark:text-white">
                               {formatCurrencyWithSymbol(item.rate, invoice.currency)}
                             </td>
-                            <td className="px-6 py-4 text-right text-sm font-medium text-gray-900 dark:text-white">
+                            <td className="max-md:order-2 max-md:self-start max-md:text-right! px-6 py-4 text-right text-sm font-medium text-gray-900 dark:text-white">
                               {formatCurrencyWithSymbol(item.amount, invoice.currency)}
                             </td>
                           </tr>
@@ -681,9 +691,9 @@ export default function InvoiceViewPage() {
                   </div>
 
                   {/* Totals */}
-                  <div className="px-6 py-4 bg-gray-50 dark:bg-gray-700">
+                  <div className="px-4 py-3 sm:px-6 bg-gray-50 dark:bg-gray-700">
                     <div className="flex justify-end">
-                      <div className="w-80 space-y-2">
+                      <div className="w-full sm:w-80 space-y-2">
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-600 dark:text-gray-400">Subtotal:</span>
                           <span className="text-gray-900 dark:text-white">{formatCurrencyWithSymbol(invoice.total, invoice.currency)}</span>
@@ -754,7 +764,7 @@ export default function InvoiceViewPage() {
 
                   {/* Gift Card Section */}
                   {invoice.giftCardCode && (
-                    <div className="px-6 py-4 bg-purple-50 dark:bg-purple-900/20 border-t border-gray-200 dark:border-gray-600">
+                    <div className="px-4 py-3 sm:px-6 bg-purple-50 dark:bg-purple-900/20 border-t border-gray-200 dark:border-gray-600">
                       <h4 className="text-sm font-medium text-purple-900 dark:text-purple-100 mb-2">Gift Card Applied:</h4>
                       <div className="flex justify-between items-center">
                         <span className="text-sm text-purple-700 dark:text-purple-300">Code: {invoice.giftCardCode}</span>
@@ -778,7 +788,7 @@ export default function InvoiceViewPage() {
 
                   {/* Notes */}
                   {invoice.notes && (
-                    <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-600">
+                    <div className="px-4 py-3 sm:px-6 border-t border-gray-200 dark:border-gray-600">
                       <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Notes:</h4>
                       <p className="text-sm text-gray-600 dark:text-gray-400">{invoice.notes}</p>
                     </div>
@@ -789,7 +799,7 @@ export default function InvoiceViewPage() {
               {/* Customer Details - 30% */}
               <div className="lg:col-span-1 space-y-4">
                 <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-                  <div className="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
+                  <div className="px-4 py-3 sm:px-6 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
                     <div className="flex items-center justify-between">
                       <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
                         <User size={20} />
@@ -812,24 +822,30 @@ export default function InvoiceViewPage() {
                     </div>
                   </div>
 
-                  <div className="px-6 py-4 space-y-4">
+                  <div className="px-4 py-3 sm:px-6 space-y-4">
                     <div>
                       <h4 className="text-lg font-medium text-gray-900 dark:text-white">{invoice.customer}</h4>
                     </div>
 
                     <div className="space-y-3">
-                      <div className="flex items-center space-x-3 text-sm">
-                        <Mail className="w-4 h-4 text-gray-400" />
-                        <span className="text-gray-600 dark:text-gray-400">{invoice.customer_email}</span>
-                      </div>
-                      <div className="flex items-center space-x-3 text-sm">
-                        <Phone className="w-4 h-4 text-gray-400" />
-                        <span className="text-gray-600 dark:text-gray-400">{invoice.customer_mobile_no}</span>
-                      </div>
-                      <div className="flex items-start space-x-3 text-sm">
-                        <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
-                        <span className="text-gray-600 dark:text-gray-400">{invoice.customer_address_doc?.address_line1}</span>
-                      </div>
+                      {invoice.customer_email && (
+                        <div className="flex items-center space-x-3 text-sm">
+                          <Mail className="w-4 h-4 text-gray-400" />
+                          <span className="min-w-0 [overflow-wrap:anywhere] text-gray-600 dark:text-gray-400">{invoice.customer_email}</span>
+                        </div>
+                      )}
+                      {invoice.customer_mobile_no && (
+                        <div className="flex items-center space-x-3 text-sm">
+                          <Phone className="w-4 h-4 text-gray-400" />
+                          <span className="min-w-0 [overflow-wrap:anywhere] text-gray-600 dark:text-gray-400">{invoice.customer_mobile_no}</span>
+                        </div>
+                      )}
+                      {invoice.customer_address_doc?.address_line1 && (
+                        <div className="flex items-start space-x-3 text-sm">
+                          <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
+                          <span className="min-w-0 [overflow-wrap:anywhere] text-gray-600 dark:text-gray-400">{invoice.customer_address_doc?.address_line1}</span>
+                        </div>
+                      )}
                     </div>
 
                     <hr className="border-gray-200 dark:border-gray-600" />
@@ -848,34 +864,11 @@ export default function InvoiceViewPage() {
                         </div>
                       ) : customerStats ? (
                         <div className="space-y-3">
-                          <div className="grid grid-cols-2 gap-3">
-                            <div className="bg-gradient-to-r from-beveren-50 to-beveren-100 dark:from-beveren-900/20 dark:to-beveren-800/20 rounded-lg p-4 border border-beveren-200 dark:border-beveren-700">
-                              <div className="flex items-center space-x-3">
-                                <div className="p-2 bg-beveren-600 rounded-lg">
-                                  <Package className="w-4 h-4 text-white" />
-                                </div>
-                                <div>
-                                  <p className="text-xs text-beveren-700 dark:text-beveren-300 font-medium">Total Orders</p>
-                                  <p className="text-xs font-bold text-beveren-900 dark:text-beveren-100">
-                                    {customerStats.total_orders}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 rounded-lg p-4 border border-orange-200 dark:border-orange-700">
-                              <div className="flex items-center space-x-3">
-                                <div className="p-2 bg-orange-600 rounded-lg">
-                                  <DollarSign className="w-4 h-4 text-white" />
-                                </div>
-                                <div>
-                                  <p className="text-xs text-orange-700 dark:text-orange-300 font-medium">Total Spent</p>
-                                  <p className="text-xs font-small text-orange-900 dark:text-orange-100">
-                                    {formatCurrencyWithSymbol(customerStats.total_spent, invoice.currency)}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
+                          <div className="grid grid-cols-2 lg:max-xl:grid-cols-1 gap-2">
+                            <StatCard icon={<Package className="w-4 h-4 shrink-0 text-beveren-600 dark:text-beveren-400" />}
+                              label="Total Orders" value={customerStats.total_orders} />
+                            <StatCard icon={<DollarSign className="w-4 h-4 shrink-0 text-beveren-600 dark:text-beveren-400" />}
+                              label="Total Spent" value={formatCurrencyWithSymbol(customerStats.total_spent, invoice.currency)} />
                           </div>
 
                           {customerStats.last_visit && (
@@ -901,10 +894,10 @@ export default function InvoiceViewPage() {
                 </div>
                 {invoice.sales_team && invoice.sales_team.length > 0 ? (
                     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-                      <div className="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
+                      <div className="px-4 py-3 sm:px-6 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
                         <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Sales Team</h4>
                       </div>
-                      <div className="px-6 py-4 space-y-4">
+                      <div className="px-4 py-3 sm:px-6 space-y-4">
                         {invoice.sales_team.map((member: any, idx: number) => {
                           const displayName = member.sales_person ||  "Unknown";
                           const contact_no = member.contact_no || '';
@@ -954,6 +947,10 @@ export default function InvoiceViewPage() {
         </div>
 
 
+      <div className="lg:hidden">
+        <BottomNavigation />
+      </div>
+
       {/* PaymentDialog for Sharing */}
       {showPaymentDialog && (
         <PaymentDialog
@@ -1001,7 +998,7 @@ export default function InvoiceViewPage() {
             setShowPaymentDialog(false)
             setSharingMode(null)
           }}
-          isMobile={false}
+          isMobile={isPhone}
           isFullPage={false}
           initialSharingMode={sharingMode}
           externalInvoiceData={invoice}
@@ -1026,7 +1023,7 @@ export default function InvoiceViewPage() {
             void refetch()
           }}
           onHoldOrder={() => setShowDraftPaymentDialog(false)}
-          isMobile={false}
+          isMobile={isPhone}
           isFullPage={false}
         />
       )}

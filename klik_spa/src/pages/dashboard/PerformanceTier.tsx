@@ -53,7 +53,7 @@ export default function PerformanceTier({ performance, formatMoney, defaultOpen 
       </button>
 
       {isOpen && (
-        <div className="space-y-5 border-t border-gray-100 px-4 py-4 dark:border-gray-700">
+        <div className="space-y-5 border-t border-gray-100 px-4 pb-4 pt-4 dark:border-gray-700">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Kpi label="Revenue" value={formatMoney(kpis.revenue)} />
             <Kpi label="Sales" value={String(kpis.invoices)} />

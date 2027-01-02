@@ -31,12 +31,13 @@ export default function HeroIdentity({ identity, context, formatMoney }: Props) 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800 sm:p-5">
       <div className="grid grid-cols-2 gap-4">
-        <Figure label="Billed" value={formatMoney(identity.billed)} emphasis />
+        <Figure label="Billed" value={formatMoney(identity.billed)} />
         <Figure label="Credited" value={formatMoney(identity.credited)} note={creditedNote || undefined} />
         <Figure
           label="Collected"
           value={formatMoney(identity.collected)}
           note={collectedNote || undefined}
+          tone={identity.collected > 0 ? "in" : undefined}
         />
         <Figure
           label="Balance"
@@ -92,26 +93,30 @@ export default function HeroIdentity({ identity, context, formatMoney }: Props) 
   );
 }
 
+/** Only cash carries a colour: received is green, still owed amber. Billed and Credited are
+ * documents, and neither is money in or out. */
+const TONE = {
+  in: "text-green-700 dark:text-green-400",
+  warn: "text-amber-600 dark:text-amber-400",
+  plain: "text-gray-900 dark:text-white",
+};
+
 function Figure({
   label,
   value,
   note,
-  emphasis,
   tone,
 }: {
   label: string;
   value: string;
   note?: string;
-  emphasis?: boolean;
-  tone?: "warn";
+  tone?: "in" | "warn";
 }) {
   return (
     <div>
       <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
       <p
-        className={`font-bold tabular-nums tracking-tight ${emphasis ? "text-lg sm:text-3xl" : "text-lg sm:text-2xl"} ${
-          tone === "warn" ? "text-amber-600 dark:text-amber-400" : "text-gray-900 dark:text-white"
-        }`}
+        className={`font-bold tabular-nums tracking-tight text-lg sm:text-2xl ${TONE[tone ?? "plain"]}`}
       >
         {value}
       </p>

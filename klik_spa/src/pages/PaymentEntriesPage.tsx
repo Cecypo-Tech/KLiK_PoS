@@ -317,7 +317,7 @@ export default function PaymentEntriesPage() {
                 onClick={() => handleTabChange("invoice")}
                 className={`flex h-full items-center gap-2 rounded-md px-3 text-sm font-medium ${
                   activeTab === "invoice"
-                    ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-900 dark:text-beveren-300"
+                    ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-600 dark:text-white"
                     : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
                 }`}
               >
@@ -329,7 +329,7 @@ export default function PaymentEntriesPage() {
                 onClick={() => handleTabChange("customer")}
                 className={`flex h-full items-center gap-2 rounded-md px-3 text-sm font-medium ${
                   activeTab === "customer"
-                    ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-900 dark:text-beveren-300"
+                    ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-600 dark:text-white"
                     : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
                 }`}
               >
@@ -341,7 +341,7 @@ export default function PaymentEntriesPage() {
                 onClick={() => handleTabChange("reconciliation")}
                 className={`flex h-full items-center gap-2 rounded-md px-3 text-sm font-medium ${
                   activeTab === "reconciliation"
-                    ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-900 dark:text-beveren-300"
+                    ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-600 dark:text-white"
                     : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
                 }`}
               >

@@ -46,7 +46,7 @@ export function PaymentDetails({ payments, modeLabel, currency, postingDate, pai
   // Cash row's change is already taken off. With no rows, the invoice's own figure.
   const paid = rows.length ? rows.reduce((sum, p) => sum + (Number(p.amount) || 0), 0) : paidAmount;
   return (
-    <div className="px-6 py-4 bg-orange-50 dark:bg-orange-900/20 border-t border-gray-200 dark:border-gray-600">
+    <div className="px-4 py-3 sm:px-6 bg-orange-50 dark:bg-orange-900/20 border-t border-gray-200 dark:border-gray-600">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3 text-sm">
         <div className="flex items-center space-x-2 mr-auto">
           <CreditCard className="w-5 h-5 text-orange-600 dark:text-orange-400" />
