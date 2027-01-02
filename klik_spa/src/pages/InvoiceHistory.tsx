@@ -1,3 +1,5 @@
+import { FIELD, FILTER_CARD, PAGE_HEADER, PAGE_TITLE } from "../utils/pageStyles";
+import { getStatusBadge } from "../utils/statusBadge";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -508,55 +510,6 @@ export default function InvoiceHistoryPage() {
   const filterInvoiceByDate = (invoiceDateStr: string) => inDateRange(invoiceDateStr, fromDate, toDate);
 
 
-const getStatusBadge = (status: string) => {
-  const baseClasses = "px-2 py-1 rounded-full text-xs font-medium";
-  const normalized = status?.toLowerCase() || "";
-
-  switch (normalized) {
-    // Payment statuses
-    case "paid":
-      return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400`;
-    case "approval pending":
-    case "unpaid":
-      return `${baseClasses} bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400`;
-    case "partly paid":
-      return `${baseClasses} bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400`;
-    case "overdue":
-    case "expired":
-      return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-    case "partially ordered":
-    case "price approved":
-    case "ordered":
-      return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400`;
-    case "needs approval":
-    case "lost":
-      return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-    case "draft":
-    case "held":
-    case "open":
-      return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`;
-    case "return":
-      return `${baseClasses} bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400`;
-    case "cancelled":
-      return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-
-    // ZATCA submission statuses
-    case "pending":
-      return `${baseClasses} bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400`;
-    case "reported":
-      return `${baseClasses} bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400`;
-    case "not reported":
-      return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`;
-    case "cleared":
-      return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400`;
-    case "not cleared":
-      return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-
-    default:
-      return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`; // Neutral fallback
-  }
-};
-
 const APPROVAL_BADGE_TONE_CLASSES: Record<string, string> = {
   amber: "bg-amber-100 text-amber-800 dark:bg-amber-900/20 dark:text-amber-400",
   green: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400",
@@ -738,7 +691,7 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
 
   // Define render functions before they are used
   const renderFilters = () => (
-    <div className="w-full max-w-none bg-white/95 dark:bg-gray-800/95 rounded-xl p-3 border border-gray-200 dark:border-gray-700 mb-4 backdrop-blur">
+    <div className={`${FILTER_CARD} mb-4`}>
       {/* One line on a wide screen; wraps as the window narrows, stacks on a phone. */}
       <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
         <div className="relative sm:flex-1 sm:min-w-[12rem]">
@@ -748,7 +701,7 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
             placeholder="Search number, customer, cashier, amount, date..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white"
+            className={`w-full pl-9 pr-3 ${FIELD}`}
           />
           {isLoading && invoices.length > 0 && (
             <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -770,7 +723,7 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
           value={cashierFilter}
           onChange={(e) => setCashierFilter(e.target.value)}
           disabled={!canViewOtherCashiers}
-          className={`sm:w-auto px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white ${
+          className={`sm:w-auto px-3 ${FIELD} ${
             !canViewOtherCashiers ? 'opacity-50 cursor-not-allowed' : ''
           }`}
         >
@@ -785,10 +738,10 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
           <p className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">Showing only your transactions</p>
         )}
         {activeTab === "Quotes" && (
-          <div role="group" aria-label="Quote state" className="flex rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden text-sm">
+          <div role="group" aria-label="Quote state" className="flex h-10 lg:h-9 rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden text-sm">
             {(["open", "converted", "closed", "all"] as const).map((st) => (
               <button key={st} type="button" aria-pressed={quoteState === st} onClick={() => setQuoteState(st)}
-                className={`px-3 py-1.5 capitalize ${quoteState === st ? "bg-beveren-600 text-white" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>
+                className={`flex-1 px-3 capitalize ${quoteState === st ? "bg-beveren-600 text-white" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>
                 {st === "converted" ? "ordered" : st}
               </button>
             ))}
@@ -799,7 +752,7 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
             aria-label="Status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="sm:w-auto px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white"
+            className={`sm:w-auto px-3 ${FIELD}`}
           >
             <option value="all">All Statuses</option>
             {tabStatuses.map((st) => (
@@ -812,7 +765,7 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
           <select
             value={paymentFilter}
             onChange={(e) => setPaymentFilter(e.target.value)}
-            className="sm:w-auto px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white"
+            className={`sm:w-auto px-3 ${FIELD}`}
           >
             <option value="all">All Payments</option>
             {modes.map((mode) => (
@@ -828,7 +781,7 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
             onClick={clearFilters}
             title="Clear filters"
             aria-label="Clear filters"
-            className="sm:order-last self-start sm:self-auto p-1.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-500 hover:text-red-600 hover:border-red-300 dark:text-gray-400 dark:hover:text-red-400"
+            className="sm:order-last self-start sm:self-auto flex h-10 w-10 lg:h-9 lg:w-9 items-center justify-center rounded-lg border border-gray-300 dark:border-gray-600 text-gray-500 hover:text-red-600 hover:border-red-300 dark:text-gray-400 dark:hover:text-red-400"
           >
             <X size={16} />
           </button>
@@ -879,47 +832,47 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
           <table className="stack-rows w-full table-auto">
             <thead className="bg-gray-50 dark:bg-gray-700">
               <tr>
-                <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="stack-sort px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                   <SortableHeaderButton label="Invoice" sortKey="id" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                 </th>
                 {/* Up front: the table scrolls under the pinned Actions, so a badge by Status went unseen.
                     On Held that is the Status column itself, which says where a price approval stands. */}
                 {activeTab === "queued" && (
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                  <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
                     Queue Status
                   </th>
                 )}
                 {activeTab === "Held" && (
-                  <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="stack-sort px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                     <SortableHeaderButton label="Status" sortKey="status" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                   </th>
                 )}
-                <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                <th className="stack-sort px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
                   <SortableHeaderButton label="Date" sortKey="date" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                 </th>
-                <th className="stack-sort px-6 py-3 w-48 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="stack-sort px-2 py-3 w-48 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                   <SortableHeaderButton label="Customer" sortKey="customer" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                 </th>
-                <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="stack-sort px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                   <SortableHeaderButton label="Cashier" sortKey="cashier" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                 </th>
-                <th className="stack-sort px-6 py-3 w-40 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="stack-sort px-2 py-3 w-40 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                   <SortableHeaderButton label="Payment" sortKey="paymentMethod" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                 </th>
-                <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="stack-sort px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                   <SortableHeaderButton label="Amount" sortKey="amount" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                 </th>
                 {activeTab !== "Held" && (
-                  <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="stack-sort px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                     <SortableHeaderButton label="Status" sortKey="status" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                   </th>
                 )}
                 {posDetails?.is_zatca_enabled && (
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                     Zatca Status
                   </th>
                 )}
-                <th className="px-6 py-3 sticky right-0 z-10 bg-gray-50 dark:bg-gray-700 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-2 py-3 sticky right-0 z-10 bg-gray-50 dark:bg-gray-700 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                   Actions
                 </th>
               </tr>
@@ -927,22 +880,22 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-600">
               {sortedInvoices.map((invoice) => (
                 <tr key={`${activeTab}-${invoice.id}`} className="group hover:bg-gray-50 dark:hover:bg-gray-700">
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-2 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900 dark:text-white">{invoice.id}</div>
                   </td>
                   {activeTab === "queued" && (
-                    <td className="px-6 py-4 whitespace-nowrap">{renderQueueStatusBadge(invoice)}</td>
+                    <td className="px-2 py-4 whitespace-nowrap">{renderQueueStatusBadge(invoice)}</td>
                   )}
                   {activeTab === "Held" && (
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-2 py-4 whitespace-nowrap">
                       <span className={getStatusBadge(invoice.status)}>{invoice.status}</span>
                       {renderMpesaBadge(invoice)}
                     </td>
                   )}
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-2 py-4 whitespace-nowrap">
                     <div className="text-sm text-gray-900 dark:text-white">{formatDateTime(invoice.date, invoice.time)}</div>
                   </td>
-                  <td className="px-6 py-4 max-w-[12rem]">
+                  <td className="px-2 py-4 max-w-[12rem]">
                     <div title={invoice.customer} className="block truncate text-sm text-gray-900 dark:text-white">{invoice.customer}</div>
                     {walkinSubline(invoice.customer, invoice.walkinName) && (
                       <div title={invoice.walkinName} className="block truncate text-xs text-gray-500 dark:text-gray-400">
@@ -950,13 +903,13 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
                       </div>
                     )}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                  <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
                     {invoice.cashier}
                   </td>
-                  <td className="px-6 py-4 max-w-[10rem]">
+                  <td className="px-2 py-4 max-w-[10rem]">
                     <span title={invoice.paymentMethod} className="block truncate text-sm text-gray-900 dark:text-white">{invoice.paymentMethod}</span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-2 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900 dark:text-white">
                       {formatCurrencyWithSymbol(invoice.totalAmount, invoice.currency)}
                     </div>
@@ -968,17 +921,16 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
                     )}
                   </td>
                   {activeTab !== "Held" && (
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-2 py-4 whitespace-nowrap">
                       <span className={getStatusBadge(invoice.status)}>{invoice.status}</span>
                     </td>
                   )}
                   {posDetails?.is_zatca_enabled && (
-                    <td className="px-6 py-4 whitespace-nowrap">
-                                  {/* @ts-expect-error just ignore */}
+                    <td className="px-2 py-4 whitespace-nowrap">
                       <span className={getStatusBadge(invoice.custom_zatca_submit_status)}>{invoice.custom_zatca_submit_status}</span>
                     </td>
                   )}
-                  <td className="stack-full px-6 py-4 sticky right-0 z-10 whitespace-nowrap bg-white dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-700 text-sm font-medium">
+                  <td className="stack-full px-2 py-4 sticky right-0 z-10 whitespace-nowrap bg-white dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-700 text-sm font-medium">
                     <div className="flex space-x-2">
                       {/* A row the till will not open (rung by another cashier) gets no View or
                           Return, as on the Closing Shift page: the detail read behind both is refused. */}
@@ -1534,10 +1486,10 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
     return (
       <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900 font-inconsolata">
         {/* Mobile Header */}
-        <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+        <div className={`sticky top-0 z-20 ${PAGE_HEADER}`}>
           <div className="px-4 py-3">
             <div className="flex items-center justify-between">
-              <h1 className="text-lg font-bold text-gray-900 dark:text-white">Invoice History</h1>
+              <h1 className={PAGE_TITLE}>Invoice History</h1>
               <div className="flex items-center space-x-2">
                 {MULTI_INVOICE_RETURN_ENABLED && canProcessReturns && <button
                     onClick={handleMultiReturnClick}
@@ -1559,11 +1511,11 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto pb-20 w-[98%] mx-auto px-2 py-4">
+        <div className="flex-1 overflow-y-auto pb-20 w-[98%] mx-auto px-2 pt-4">
           <div className="sticky top-0 z-20 bg-gray-50/95 dark:bg-gray-900/95 backdrop-blur pb-2">
             {/* Status Tabs */}
-            <div className="mb-6 w-full">
-              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+            <div className="mb-4 w-full">
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-2">
                 <div className="border-b border-gray-200 dark:border-gray-700">
                   <nav className="-mb-px flex space-x-4 overflow-x-auto">
                     {tabs.map((tab) => (
@@ -1701,9 +1653,9 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex pb-2">
       <div className="flex-1 min-w-0 flex flex-col overflow-visible ml-20">
         {/* Header */}
-        <div className="fixed top-0 left-20 right-0 z-50 bg-beveren-50 dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div className={`fixed top-0 left-20 right-0 z-50 ${PAGE_HEADER}`}>
           <div className="h-16 px-6 flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Invoice History</h1>
+            <h1 className={PAGE_TITLE}>Invoice History</h1>
             <div className="flex items-center gap-2">
               {MULTI_INVOICE_RETURN_ENABLED && canProcessReturns && <button
                 onClick={handleMultiReturnClick}
@@ -1723,10 +1675,10 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
           </div>
         </div>
 
-        <div className="flex-1 px-6 py-8 mt-16 max-w-none">
+        <div className="flex-1 px-6 pb-8 pt-4 mt-16 max-w-none">
           <div className="sticky top-20 z-30 bg-gray-50/95 dark:bg-gray-900/95 backdrop-blur pb-2">
             {/* Status Tabs - Now full width like the table */}
-            <div className="mb-8 w-full max-w-none">
+            <div className="mb-4 w-full max-w-none">
               <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-2">
                 <div className="border-b border-gray-200 dark:border-gray-700">
                   <nav className="-mb-px flex space-x-8 overflow-x-auto">

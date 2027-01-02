@@ -88,9 +88,9 @@ export default function SettingsPage() {
               <Camera size={16} />
             </button>
           </div>
-          <div className="flex-1">
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
             <h2 className="text-2xl font-bold">{displayName}</h2>
-            <p className="text-beveren-100 text-lg">{userEmail}</p>
+            <p className="text-beveren-100 text-base sm:text-lg">{userEmail}</p>
             {/* <div className="flex items-center space-x-2 mt-2">
               <Shield size={16} className="text-beveren-200" />
               <span className="text-beveren-100 font-medium">{userRole}</span>
@@ -101,7 +101,7 @@ export default function SettingsPage() {
 
       {/* Profile Details */}
       <div className="grid gap-4">
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
           <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Personal Information</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -152,7 +152,7 @@ export default function SettingsPage() {
 
   const renderAppearanceSection = () => (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
         <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Theme Settings</h3>
         <div className="space-y-4">
           <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
@@ -187,7 +187,7 @@ export default function SettingsPage() {
 
   const renderLanguageSection = () => (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
         <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Language Preferences</h3>
         <div className="space-y-4">
           <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
@@ -216,7 +216,7 @@ export default function SettingsPage() {
 
   const renderAccountSection = () => (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
         <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Account Actions</h3>
         <div className="space-y-4">
           <div className="flex items-center justify-between p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
@@ -273,14 +273,14 @@ export default function SettingsPage() {
               <span className="font-medium">Back to POS</span>
             </button>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Settings</h1>
+          <h1 className="text-lg lg:text-2xl font-bold text-gray-900 dark:text-white">Settings</h1>
           <p className="text-gray-600 dark:text-gray-300 mt-2">Manage your account preferences and settings</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Sidebar */}
           <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
               <nav className="space-y-2">
                 {settingsSections.map((section) => {
                   const Icon = section.icon

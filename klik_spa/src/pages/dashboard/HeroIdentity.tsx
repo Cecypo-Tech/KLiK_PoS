@@ -30,7 +30,7 @@ export default function HeroIdentity({ identity, context, formatMoney }: Props) 
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800 sm:p-5">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4">
         <Figure label="Billed" value={formatMoney(identity.billed)} emphasis />
         <Figure label="Credited" value={formatMoney(identity.credited)} note={creditedNote || undefined} />
         <Figure
@@ -109,7 +109,7 @@ function Figure({
     <div>
       <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
       <p
-        className={`font-bold tracking-tight ${emphasis ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"} ${
+        className={`font-bold tabular-nums tracking-tight ${emphasis ? "text-lg sm:text-3xl" : "text-lg sm:text-2xl"} ${
           tone === "warn" ? "text-amber-600 dark:text-amber-400" : "text-gray-900 dark:text-white"
         }`}
       >

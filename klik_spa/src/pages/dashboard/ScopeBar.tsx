@@ -1,3 +1,4 @@
+import { CONTROL_HEIGHT } from "../../utils/pageStyles";
 import { useEffect, useRef, useState } from "react";
 import { Calendar, ChevronDown, Search } from "lucide-react";
 import { RANGE_LABELS, type RangeKey, type ScopeRequest } from "../../utils/dashboardSummary";
@@ -53,15 +54,15 @@ export default function ScopeBar({ request, availableProfiles, onChange }: Props
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800">
+      <div className={`${CONTROL_HEIGHT} flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-100 p-0.5 dark:border-gray-700 dark:bg-gray-800 max-sm:w-full`}>
         {RANGES.map((range) => (
           <button
             key={range}
             type="button"
             onClick={() => onChange({ ...request, range })}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`h-full rounded-md px-3 text-sm font-medium transition-colors max-sm:flex-1 max-sm:px-1 ${
               request.range === range
-                ? "bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white"
+                ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-900 dark:text-beveren-300"
                 : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
             }`}
           >
@@ -71,7 +72,7 @@ export default function ScopeBar({ request, availableProfiles, onChange }: Props
       </div>
 
       {request.range === "custom" && (
-        <div className="flex items-center gap-1 rounded-lg border border-gray-300 px-2 py-1 dark:border-gray-600">
+        <div className={`${CONTROL_HEIGHT} flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2 dark:border-gray-600 dark:bg-gray-700`}>
           <Calendar className="h-4 w-4 text-gray-400" />
           <input
             type="date"
@@ -94,7 +95,7 @@ export default function ScopeBar({ request, availableProfiles, onChange }: Props
           <button
             type="button"
             onClick={() => setShowTills((open) => !open)}
-            className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+            className={`${CONTROL_HEIGHT} flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600`}
           >
             {tillLabel}
             <ChevronDown className="h-4 w-4" />

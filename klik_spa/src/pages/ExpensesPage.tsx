@@ -1,3 +1,4 @@
+import { PAGE_HEADER, PAGE_TITLE } from "../utils/pageStyles";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import BottomNavigation from "../components/BottomNavigation";
@@ -116,8 +117,12 @@ export default function ExpensesPage() {
   const qz = [1, "1", true].includes(posDetails?.custom_enable_qz_print as 1 | "1" | true);
   return (
     <div className="min-h-screen bg-gray-50 pb-20 dark:bg-gray-900 lg:ml-20 lg:pb-2">
+      <header className={PAGE_HEADER}>
+        <div className="flex h-14 items-center px-4 sm:px-6 lg:h-16">
+          <h1 className={PAGE_TITLE}>Expenses</h1>
+        </div>
+      </header>
       <div className="mx-auto max-w-xl space-y-6 p-4">
-        <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Expenses</h1>
         <ExpenseForm types={types} saving={saving} onSave={save} />
         <ExpenseList rows={rows} qz={qz} currency={posDetails?.currency_symbol ?? posDetails?.currency ?? ""} />
       </div>

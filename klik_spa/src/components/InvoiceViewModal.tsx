@@ -1,5 +1,6 @@
 "use client";
 
+import { getStatusBadge } from "../utils/statusBadge";
 import {
   X,
   Download,
@@ -48,21 +49,6 @@ export default function InvoiceViewModal({
 
   const displayInvoice = (fullInvoice || invoice) as SalesInvoice;
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "Completed":
-        return "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400";
-      case "Pending":
-        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400";
-      case "Cancelled":
-        return "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400";
-      case "Refunded":
-        return "bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400";
-      default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400";
-    }
-  };
-
   const handleReturnClick = async (invoiceName: string) => {
     if (!canProcessReturns) {
       toast.error("Returns are disabled for this POS Profile");
@@ -94,9 +80,7 @@ export default function InvoiceViewModal({
                 Invoice Details
               </h2>
               <span
-                className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
-                  displayInvoice.status
-                )}`}
+                className={getStatusBadge(displayInvoice.status)}
               >
                 {displayInvoice.status}
               </span>

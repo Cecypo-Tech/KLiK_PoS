@@ -1,5 +1,7 @@
 
 
+import StatCard from "./StatCard";
+import { FIELD, FILTER_CARD, PAGE_HEADER, PAGE_TITLE } from "../utils/pageStyles";
 import React, { useState, useMemo, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import {
@@ -192,7 +194,7 @@ export default function CustomersPage() {
   // }
 
   // Mobile layout: full-width content with persistent bottom navigation
-  const headerCell = "px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+  const headerCell = "px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400"
 
   // One icon per channel: a live link when the customer has it, greyed out when they do not.
   const renderContactIcon = (value: string | undefined, scheme: "tel:" | "mailto:", Icon: typeof Phone, kind: string) => {
@@ -325,14 +327,23 @@ export default function CustomersPage() {
     </table>
   )
 
+  const statCards = (
+    <>
+      <StatCard icon={<Users className="w-4 h-4 shrink-0 text-beveren-600 dark:text-beveren-400" />}
+        label="Total Customers" value={`${customers.length} of ${totalCount || customers.length}`} />
+      <StatCard icon={<Package className="w-4 h-4 shrink-0 text-beveren-600 dark:text-beveren-400" />}
+        label="Total Orders" value={totalOrders} />
+    </>
+  )
+
   if (isMobile) {
     return (
       <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
         {/* Header */}
-        <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+        <div className={`sticky top-0 z-20 ${PAGE_HEADER}`}>
           <div className="px-4 py-3">
             <div className="flex items-center justify-between">
-              <h1 className="text-lg font-bold text-gray-900 dark:text-white">Customers</h1>
+              <h1 className={PAGE_TITLE}>Customers</h1>
               <div className="flex items-center space-x-2">
                 {canStatement && companyName && (
                   <button
@@ -358,35 +369,15 @@ export default function CustomersPage() {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto pb-20 w-[98%] mx-auto px-2 py-4">
+        <div className="flex-1 overflow-y-auto pb-20 w-[98%] mx-auto px-2 pt-4">
           <div className="mx-auto w-full">
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 mt-3">
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-                <div className="flex items-center">
-                  <Users className="text-orange-500" size={24} />
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Customers</p>
-                    <p className="text-2xl font-semibold text-gray-900 dark:text-white">{customers.length} of {totalCount || customers.length}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-                <div className="flex items-center">
-                  <div className="w-6 h-6 bg-orange-500 rounded flex items-center justify-center">
-                    <Package className="w-3.5 h-3.5 text-white" />
-                  </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Orders</p>
-                    <p className="text-2xl font-semibold text-gray-900 dark:text-white">{totalOrders}</p>
-                  </div>
-                </div>
-              </div>
+            <div className="grid grid-cols-2 gap-2 mb-4">
+              {statCards}
             </div>
 
             {/* Filters and Search */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-6">
+            <div className={`${FILTER_CARD} mb-4`}>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0 sm:space-x-4">
                 {/* Search */}
                 <div className="relative flex-1 max-w-md">
@@ -397,7 +388,7 @@ export default function CustomersPage() {
                     value={searchQuery}
                     onChange={handleSearchInput}
                     onKeyPress={handleSearchKeyPress}
-                    className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 text-sm font-medium border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-white"
+                    className={`w-full pl-10 pr-3 ${FIELD}`}
                   />
                   {isLoading && customers.length > 0 && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -411,7 +402,7 @@ export default function CustomersPage() {
             </div>
 
             {/* Customer List */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
               <div className="overflow-x-auto">
                 {renderCustomerTable()}
               </div>
@@ -499,26 +490,26 @@ export default function CustomersPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex pb-2">
       {/* Fixed Header */}
-      <div className="fixed top-0 left-20 right-0 z-50 bg-beveren-50 dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-        <div className="px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Customers</h1>
+      <div className={`fixed top-0 left-20 right-0 z-50 ${PAGE_HEADER}`}>
+        <div>
+          <div className="flex h-16 items-center justify-between px-6">
+            <h1 className={PAGE_TITLE}>Customers</h1>
             <div className="flex items-center space-x-3">
               {canStatement && companyName && (
                 <button
                   onClick={() => setShowBulkStatementModal(true)}
-                  className="border border-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-50 transition-colors flex items-center space-x-2 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+                  className="border border-gray-300 text-gray-700 h-9 px-4 text-sm font-semibold rounded-lg hover:bg-gray-50 transition-colors flex items-center space-x-2 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                  <FileText size={20} />
+                  <FileText size={16} />
                   <span>Send Statements</span>
                 </button>
               )}
               {canManageCustomers && (
                 <button
                   onClick={() => setShowAddModal(true)}
-                  className="bg-beveren-600 text-white px-6 py-3 rounded-lg hover:bg-beveren-700 transition-colors flex items-center space-x-2"
+                  className="bg-beveren-600 text-white h-9 px-4 text-sm font-semibold rounded-lg hover:bg-beveren-700 transition-colors flex items-center space-x-2"
                 >
-                  <Plus size={20} />
+                  <Plus size={16} />
                   <span>Add Customer</span>
                 </button>
               )}
@@ -528,30 +519,14 @@ export default function CustomersPage() {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 px-6 py-8 mt-16 lg:ml-20 max-w-none">
+      <div className="flex-1 px-6 pb-8 pt-4 mt-16 lg:ml-20 max-w-none">
 
         <div className="mx-auto w-full">
           {/* Stats and search: one row of three cards. */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 mt-3">
-            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 px-6 py-4 flex items-center">
-              <Users className="text-orange-500 shrink-0" size={24} />
-              <div className="ml-4 min-w-0">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Customers</p>
-                <p className="text-2xl font-semibold text-gray-900 dark:text-white">{customers.length} of {totalCount || customers.length}</p>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            {statCards}
 
-            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 px-6 py-4 flex items-center">
-              <div className="w-6 h-6 bg-orange-500 rounded flex items-center justify-center shrink-0">
-                <Package className="w-3.5 h-3.5 text-white" />
-              </div>
-              <div className="ml-4 min-w-0">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Orders</p>
-                <p className="text-2xl font-semibold text-gray-900 dark:text-white">{totalOrders}</p>
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 px-6 py-4 flex items-center">
+            <div className={`${FILTER_CARD} flex items-center`}>
               <div className="relative w-full">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
                 <input
@@ -561,14 +536,14 @@ export default function CustomersPage() {
                   value={searchQuery}
                   onChange={handleSearchInput}
                   onKeyPress={handleSearchKeyPress}
-                  className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 text-sm font-medium border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-white"
+                  className={`w-full pl-10 pr-3 ${FIELD}`}
                 />
               </div>
             </div>
           </div>
 
           {/* Customer List */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             <div className="overflow-x-auto">
               {renderCustomerTable()}
             </div>

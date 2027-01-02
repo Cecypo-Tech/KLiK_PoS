@@ -1,3 +1,6 @@
+import StatCard from "../components/StatCard";
+import { FIELD, FILTER_CARD, PAGE_HEADER, PAGE_TITLE } from "../utils/pageStyles";
+import { getStatusBadge } from "../utils/statusBadge";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -106,44 +109,6 @@ export default function ClosingShiftPage() {
   }, [fetchHeldOrders]);
 
   const filterInvoiceByDate = (invoiceDateStr: string) => inDateRange(invoiceDateStr, fromDate, toDate);
-
-  const getStatusBadge = (status: string) => {
-    const baseClasses = "px-2 py-1 rounded-full text-xs font-medium";
-    const normalized = status?.toLowerCase() || "";
-
-    switch (normalized) {
-      // Payment statuses
-      case "paid":
-        return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400`;
-      case "unpaid":
-        return `${baseClasses} bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400`;
-      case "partly paid":
-        return `${baseClasses} bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400`;
-      case "overdue":
-        return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-      case "draft":
-        return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`;
-      case "return":
-        return `${baseClasses} bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400`;
-      case "cancelled":
-        return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-
-      // ZATCA submission statuses
-      case "pending":
-        return `${baseClasses} bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400`;
-      case "reported":
-        return `${baseClasses} bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400`;
-      case "not reported":
-        return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`;
-      case "cleared":
-        return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400`;
-      case "not cleared":
-        return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-
-      default:
-        return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`; // Neutral fallback
-    }
-  };
 
   const filteredInvoices = useMemo(() => {
     if (isLoading) return [];
@@ -460,15 +425,29 @@ export default function ClosingShiftPage() {
   };
 
   // Mobile layout: full-width content and persistent bottom navigation
+  const paymentCards = (Object.values(paymentStats) as Array<{ name: string; amount: number }>).map((stat) => {
+    const isCash = stat.name.toLowerCase().includes("cash");
+    const Icon = isCash ? Banknote : CreditCard;
+    return (
+      <StatCard
+        key={stat.name}
+        icon={<Icon className={`w-4 h-4 flex-shrink-0 ${isCash ? "text-green-600 dark:text-green-400" : "text-beveren-600 dark:text-beveren-400"}`} />}
+        label={stat.name}
+        value={formatCurrencyWithSymbol(stat.amount, posDetails?.currency || "USD")}
+        note={`${total > 0 ? ((stat.amount / total) * 100).toFixed(1) : 0}% of total`}
+      />
+    );
+  });
+
   if (isMobile) {
     return (
       <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
         {/* Mobile Header */}
-        <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+        <div className={`sticky top-0 z-20 ${PAGE_HEADER}`}>
           <div className="px-4 py-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-              <h1 className="text-lg font-bold text-gray-900 dark:text-white">Closing Shift</h1>
+              <h1 className={PAGE_TITLE}>Closing Shift</h1>
               <a
                 href={HELP_CLOSING_SHIFT_URL}
                 target="_blank"
@@ -493,7 +472,7 @@ export default function ClosingShiftPage() {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto w-[98%] mx-auto px-2 py-4 [padding-bottom:calc(12rem+env(safe-area-inset-bottom))]">
+        <div className="flex-1 overflow-y-auto w-[98%] mx-auto px-2 pt-4 [padding-bottom:calc(12rem+env(safe-area-inset-bottom))]">
           {/* Warning if no opening entry */}
           {hasNoOpeningEntry && (
             <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-6">
@@ -516,32 +495,12 @@ export default function ClosingShiftPage() {
           {/* Payment Summary - Only show if not hidden */}
           {!hideExpectedAmount && !hasNoOpeningEntry && (
             <div className="grid grid-cols-2 gap-2 mb-4">
-              {(Object.values(paymentStats) as Array<{ name: string; amount: number }>).map((stat) => (
-                // Two rows: what it is, then its share and its amount.
-                <div key={stat.name} className="bg-white dark:bg-gray-800 rounded-lg px-3 py-2 border border-gray-200 dark:border-gray-700">
-                  <div className="flex items-center gap-2 min-w-0">
-                    {stat.name.toLowerCase().includes('cash') ? (
-                      <Banknote className="w-4 h-4 flex-shrink-0 text-green-600 dark:text-green-400" />
-                    ) : (
-                      <CreditCard className="w-4 h-4 flex-shrink-0 text-beveren-600 dark:text-beveren-400" />
-                    )}
-                    <h3 className="text-sm font-semibold text-gray-900 dark:text-white truncate">{stat.name}</h3>
-                  </div>
-                  <div className="mt-1 flex items-baseline justify-between gap-2">
-                    <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                      {total > 0 ? ((stat.amount / total) * 100).toFixed(1) : 0}% of total
-                    </span>
-                    <span className="text-sm font-bold tabular-nums text-gray-900 dark:text-white whitespace-nowrap">
-                      {formatCurrencyWithSymbol(stat.amount, posDetails?.currency || 'USD')}
-                    </span>
-                  </div>
-                </div>
-              ))}
+              {paymentCards}
             </div>
           )}
 
           {/* Filters */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-3 border border-gray-200 dark:border-gray-700 mb-4">
+          <div className={`${FILTER_CARD} mb-4`}>
             <div className="grid grid-cols-1 gap-2">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
@@ -550,7 +509,7 @@ export default function ClosingShiftPage() {
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className={`w-full pl-9 pr-3 ${FIELD}`}
                 />
               </div>
               <DateRangeFilter
@@ -560,15 +519,14 @@ export default function ClosingShiftPage() {
                   setFromDate(from);
                   setToDate(to);
                 }}
-                size="py-2"
               />
 
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className={`px-3 ${FIELD}`}
               >
-                <option value="all">All Status</option>
+                <option value="all">All Statuses</option>
                 <option value="Draft">Draft</option>
                 <option value="Unpaid">Unpaid</option>
                 <option value="Partly Paid">Partly Paid</option>
@@ -582,7 +540,7 @@ export default function ClosingShiftPage() {
               <select
                 value={paymentFilter}
                 onChange={(e) => setPaymentFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className={`px-3 ${FIELD}`}
               >
                 <option value="all">All Payments</option>
                 {modes.map((mode) => (
@@ -605,27 +563,27 @@ export default function ClosingShiftPage() {
               <table className="stack-rows w-full">
                 <thead className="bg-gray-50 dark:bg-gray-700">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       Invoice
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       Date
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       Customer
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       Amount
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       Status
                     </th>
                     {posDetails?.is_zatca_enabled && (
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         Zatca Status
                       </th>
                     )}
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       Actions
                     </th>
                   </tr>
@@ -660,7 +618,6 @@ export default function ClosingShiftPage() {
                       </td>
                       {posDetails?.is_zatca_enabled && (
                         <td className="px-4 py-4 whitespace-nowrap">
-                                              {/* @ts-expect-error just ignore */}
                           <span className={getStatusBadge(invoice.custom_zatca_submit_status)}>{invoice.custom_zatca_submit_status}</span>
                         </td>
                       )}
@@ -870,10 +827,10 @@ export default function ClosingShiftPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex pb-2">
       <div className="flex-1 flex flex-col overflow-hidden ml-20">
         {/* Header */}
-        <div className="fixed top-0 left-20 right-0 z-50 bg-beveren-50 dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div className={`fixed top-0 left-20 right-0 z-50 ${PAGE_HEADER}`}>
           <div className="h-16 px-6 flex items-center justify-between">
             <div className="flex items-center">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Closing Shift</h1>
+            <h1 className={PAGE_TITLE}>Closing Shift</h1>
             <a
                 href={HELP_CLOSING_SHIFT_URL}
                 target="_blank"
@@ -896,7 +853,7 @@ export default function ClosingShiftPage() {
           </div>
         </div>
 
-        <div className="flex-1 px-4 py-4 mt-16 space-y-4">
+        <div className="flex-1 px-6 pb-4 pt-4 mt-16 space-y-4">
           {/* Warning if no opening entry */}
           {hasNoOpeningEntry && (
             <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
@@ -921,33 +878,13 @@ export default function ClosingShiftPage() {
             <>
               {/* Payment Method Cards */}
               <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
-                {(Object.values(paymentStats) as Array<{ name: string; amount: number }>).map((stat) => (
-                  // Two rows: what it is, then its share and its amount.
-                  <div key={stat.name} className="bg-white dark:bg-gray-800 rounded-lg px-3 py-2 border border-gray-200 dark:border-gray-700">
-                    <div className="flex items-center gap-2 min-w-0">
-                      {stat.name.toLowerCase().includes('cash') ? (
-                        <Banknote className="w-4 h-4 flex-shrink-0 text-green-600 dark:text-green-400" />
-                      ) : (
-                        <CreditCard className="w-4 h-4 flex-shrink-0 text-orange-600 dark:text-orange-400" />
-                      )}
-                      <h3 className="text-sm font-semibold text-gray-900 dark:text-white truncate">{stat.name}</h3>
-                    </div>
-                    <div className="mt-1 flex items-baseline justify-between gap-2">
-                      <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                        {total > 0 ? ((stat.amount / total) * 100).toFixed(1) : 0}% of total
-                      </span>
-                      <span className="text-base font-bold tabular-nums text-gray-900 dark:text-white whitespace-nowrap">
-                        {formatCurrencyWithSymbol(stat.amount, posDetails?.currency || 'USD')}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                {paymentCards}
               </div>
             </>
           )}
 
           {/* Filters */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-3 border border-gray-200 dark:border-gray-700">
+          <div className={FILTER_CARD}>
             {/* One line on a wide screen; wraps as the window narrows. */}
             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
               <div className="relative sm:flex-1 sm:min-w-[12rem]">
@@ -957,7 +894,7 @@ export default function ClosingShiftPage() {
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className={`w-full pl-9 pr-3 ${FIELD}`}
                 />
               </div>
               <DateRangeFilter
@@ -973,9 +910,9 @@ export default function ClosingShiftPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full sm:w-auto px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className={`w-full sm:w-auto px-3 ${FIELD}`}
               >
-                <option value="all">All Status</option>
+                <option value="all">All Statuses</option>
                 <option value="Draft">Draft</option>
                 <option value="Unpaid">Unpaid</option>
                 <option value="Partly Paid">Partly Paid</option>
@@ -990,7 +927,7 @@ export default function ClosingShiftPage() {
               <select
                 value={paymentFilter}
                 onChange={(e) => setPaymentFilter(e.target.value)}
-                className="w-full sm:w-auto px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className={`w-full sm:w-auto px-3 ${FIELD}`}
               >
                 <option value="all">All Payments</option>
                 {modes.map((mode) => (
@@ -1014,33 +951,33 @@ export default function ClosingShiftPage() {
               <table className="w-full">
                 <thead className="bg-gray-50 dark:bg-gray-700">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       <SortableHeaderButton label="Invoice" sortKey="id" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       <SortableHeaderButton label="Date" sortKey="date" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       <SortableHeaderButton label="Customer" sortKey="customer" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       <SortableHeaderButton label="Cashier" sortKey="cashier" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       <SortableHeaderButton label="Payment" sortKey="paymentMethod" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       <SortableHeaderButton label="Amount" sortKey="amount" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       <SortableHeaderButton label="Status" sortKey="status" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                     </th>
                     {posDetails?.is_zatca_enabled && (
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         Zatca Status
                       </th>
                     )}
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       Actions
                     </th>
                   </tr>
@@ -1079,7 +1016,6 @@ export default function ClosingShiftPage() {
                       </td>
                       {posDetails?.is_zatca_enabled && (
                         <td className="px-6 py-4 whitespace-nowrap">
-                                                {/* @ts-expect-error just ignore */}
                           <span className={getStatusBadge(invoice.custom_zatca_submit_status)}>{invoice.custom_zatca_submit_status}</span>
                         </td>
                       )}
@@ -1215,11 +1151,11 @@ export default function ClosingShiftPage() {
                 <table className="w-full">
                   <thead className="bg-gray-50 dark:bg-gray-700">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Order</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Customer</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Amount</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Items</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Order</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Customer</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Amount</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Items</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 dark:divide-gray-600">
