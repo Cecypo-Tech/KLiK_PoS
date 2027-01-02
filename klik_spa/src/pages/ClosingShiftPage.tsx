@@ -602,7 +602,7 @@ export default function ClosingShiftPage() {
               </h3>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="stack-rows w-full">
                 <thead className="bg-gray-50 dark:bg-gray-700">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
@@ -658,11 +658,13 @@ export default function ClosingShiftPage() {
                       <td className="px-4 py-4 whitespace-nowrap">
                         <span className={getStatusBadge(invoice.status)}>{invoice.status}</span>
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      {posDetails?.is_zatca_enabled && (
+                        <td className="px-4 py-4 whitespace-nowrap">
                                               {/* @ts-expect-error just ignore */}
-                        <span className={getStatusBadge(invoice.custom_zatca_submit_status)}>{invoice.custom_zatca_submit_status}</span>
-                      </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-sm font-medium">
+                          <span className={getStatusBadge(invoice.custom_zatca_submit_status)}>{invoice.custom_zatca_submit_status}</span>
+                        </td>
+                      )}
+                      <td className="stack-full px-4 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex space-x-2">
                           {invoice.canOpen !== false ? (
                             <button

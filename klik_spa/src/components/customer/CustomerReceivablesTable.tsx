@@ -93,7 +93,7 @@ export default function CustomerReceivablesTable({
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
+          <table className="stack-rows min-w-full text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 <th className="px-3 py-2">Invoice</th>
@@ -116,19 +116,19 @@ export default function CustomerReceivablesTable({
                   <td className="whitespace-nowrap px-3 py-2 text-gray-600 dark:text-gray-300">
                     {invoice.posting_date}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right text-gray-900 dark:text-white">
+                  <td data-label="Total" className="whitespace-nowrap px-3 py-2 text-right text-gray-900 dark:text-white">
                     {formatCurrencyWithSymbol(invoice.grand_total, currency)}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right text-gray-600 dark:text-gray-300">
+                  <td data-label="Paid" className="whitespace-nowrap px-3 py-2 text-right text-gray-600 dark:text-gray-300">
                     {formatCurrencyWithSymbol(invoice.paid, currency)}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right font-medium text-red-700 dark:text-red-300">
+                  <td data-label="Outstanding" className="whitespace-nowrap px-3 py-2 text-right font-medium text-red-700 dark:text-red-300">
                     {formatCurrencyWithSymbol(invoice.outstanding, currency)}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-gray-600 dark:text-gray-300">
+                  <td data-label="Due" className="whitespace-nowrap px-3 py-2 text-gray-600 dark:text-gray-300">
                     {invoice.due_date || "—"}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right text-gray-600 dark:text-gray-300">
+                  <td data-label="Days overdue" className="whitespace-nowrap px-3 py-2 text-right text-gray-600 dark:text-gray-300">
                     {invoice.days_overdue || "—"}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
