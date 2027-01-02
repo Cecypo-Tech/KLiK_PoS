@@ -172,6 +172,15 @@ class TestPriceFloorCheckout(FrappeTestCase):
 			result = queue_sales_invoice(payload)
 			self.assertTrue(result["success"], result.get("message"))
 		self.assertFalse(queue_sales_invoice(self._line_pick(379))["success"])
+		self.assertNotIn("warnings", validate_checkout_invoice(self._payload())["tax_preview"]["price_floor"])
+
+		# A cashier whose role may override sells it, but the payment screen tells them.
+		frappe.db.set_single_value("PowerPack Settings", "min_selling_price_override_role", "All")
+		self.addCleanup(frappe.db.set_single_value, "PowerPack Settings", "min_selling_price_override_role", ROLE)
+		frappe.clear_cache(doctype="PowerPack Settings")
+		(line,) = validate_checkout_invoice(self._payload())["tax_preview"]["price_floor"]["warnings"]
+		self.assertIn("420.00 is below the minimum of", line)
+		self.assertTrue(queue_sales_invoice(self._payload())["success"])
 
 	def test_checkout_refused_without_authorisation(self):
 		before = frappe.db.count("Sales Invoice", {"pos_profile": self.till})

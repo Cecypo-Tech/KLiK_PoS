@@ -20,6 +20,8 @@ export interface FloorRow {
 export interface PriceFloor {
   enforced: boolean;
   rows: FloorRow[];
+  /** Low prices this user's role may sell at anyway: said, not blocked. */
+  warnings?: string[];
 }
 
 export interface FloorAuthorisation {

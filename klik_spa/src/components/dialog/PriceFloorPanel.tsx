@@ -42,7 +42,7 @@ function useNoApprovers(active: boolean) {
   return none;
 }
 
-/** Lines below their price list's minimum, and the supervisor's way through. */
+/** Lines below the minimum: the supervisor's way through, or a warning to a user who may override. */
 export default function PriceFloorPanel({
   floor,
   authorisation,
@@ -59,7 +59,25 @@ export default function PriceFloorPanel({
   // Where nobody may approve, the ways through stay visible but off: the cashier knows they exist.
   const noApprovers = noApproversProp ?? loaded;
   const rows = floor?.rows ?? [];
-  if (!rows.length) return null;
+  if (!rows.length) {
+    if (!floor?.warnings?.length) return null;
+    return (
+      <div
+        role="status"
+        className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+      >
+        <p className="flex items-center gap-2 font-semibold">
+          <ShieldAlert className="h-4 w-4 shrink-0" />
+          Below the minimum selling price - allowed by your role
+        </p>
+        <ul className="mt-2 space-y-1">
+          {floor.warnings.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
 
   if (authorisationStillValid(authorisation, rows)) {
     return (
