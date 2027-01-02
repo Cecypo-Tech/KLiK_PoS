@@ -150,6 +150,29 @@ class TestPriceFloorCheckout(FrappeTestCase):
 		result = validate_checkout_invoice(self._payload())
 		self.assertEqual(result["tax_preview"]["price_floor"], {"enforced": False, "rows": []})
 
+	def test_unticked_till_follows_the_price_list_basis(self):
+		"""PowerPack Settings' own "Selling Price List" basis, 5% allowed, without the till's tick."""
+		basis = "min_selling_price_default_basis"
+		if "Selling Price List" not in frappe.get_meta("PowerPack Settings").get_field(basis).options:
+			self.skipTest("cecypo_powerpack has no Selling Price List basis")
+		frappe.db.set_value("POS Profile", self.till, ENFORCE_FIELD, 0)
+		before = frappe.db.get_single_value("PowerPack Settings", basis)
+
+		def configure(value, percent):
+			frappe.db.set_single_value("PowerPack Settings", {basis: value, "min_selling_price_default_percent": percent})
+			frappe.db.commit()
+			frappe.clear_cache(doctype="PowerPack Settings")
+
+		configure("Selling Price List", -5)
+		self.addCleanup(configure, before, 0)
+		refused = queue_sales_invoice(self._payload(rate=427))  # Retail 450 - 5% = 427.5
+		self.assertFalse(refused["success"])
+		self.assertIn("427.5", refused["message"])
+		for payload in (self._payload(rate=427.5), self._line_pick(380)):
+			result = queue_sales_invoice(payload)
+			self.assertTrue(result["success"], result.get("message"))
+		self.assertFalse(queue_sales_invoice(self._line_pick(379))["success"])
+
 	def test_checkout_refused_without_authorisation(self):
 		before = frappe.db.count("Sales Invoice", {"pos_profile": self.till})
 		result = queue_sales_invoice(self._payload())
