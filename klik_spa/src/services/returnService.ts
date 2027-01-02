@@ -1,4 +1,6 @@
 export interface ReturnItem {
+  /** The sale line's row name: the server returns this line, not just any with the item code. */
+  name?: string;
   item_code: string;
   item_name: string;
   qty: number;
@@ -51,43 +53,6 @@ export interface ReturnCredit {
   note: string;
   original: string;
   available: number;
-}
-
-export async function getReturnedQty(customer: string, salesInvoice: string, item: string) {
-  const csrfToken = window.csrf_token
-  try {
-    const response = await fetch(`/api/method/klik_pos.api.sales_invoice.returned_qty`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Frappe-CSRF-Token': csrfToken
-      },
-      body: JSON.stringify({
-        customer,
-        sales_invoice: salesInvoice,
-        item
-      }),
-       credentials: 'include'
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to get returned quantity');
-    }
-
-    return {
-      success: true,
-      data: data.message
-    };
-          //eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    console.error('Error getting returned quantity:', error);
-    return {
-      success: false,
-      error: error.message || 'Failed to get returned quantity'
-    };
-  }
 }
 
 export async function getCustomerInvoicesForReturn(

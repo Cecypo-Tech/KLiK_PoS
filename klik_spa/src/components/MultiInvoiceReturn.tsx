@@ -23,6 +23,7 @@ import {
 
 import { formatAmount, formatCurrencyWithSymbol, getCurrencySymbol } from "../utils/currency";
 import { cashRefundDefault, fixedChargeReturned, returnedValueWithTax, returnsAnyFixedCharge } from "../utils/returnFixedCharges";
+import { lineKey, withReturnQty } from "../utils/returnLines";
 import { useCustomers } from "../hooks/useCustomers";
 import { usePOSProfileStore } from "../stores/posProfileStore";
 import { usePaymentModes } from "../hooks/usePaymentModes";
@@ -318,20 +319,10 @@ export default function MultiInvoiceReturn({
     }));
   };
 
-  const handleReturnQtyChange = (invoiceName: string, itemCode: string, newQty: number) => {
-    setInvoices(prev => prev.map(invoice => {
-      if (invoice.name === invoiceName) {
-        const updatedItems = invoice.items.map(item => {
-          if (item.item_code === itemCode) {
-            const validQty = Math.max(0, Math.min(newQty, item.available_qty));
-            return { ...item, return_qty: validQty };
-          }
-          return item;
-        });
-        return { ...invoice, items: updatedItems };
-      }
-      return invoice;
-    }));
+  const handleReturnQtyChange = (invoiceName: string, key: string, newQty: number) => {
+    setInvoices(prev => prev.map(invoice =>
+      invoice.name === invoiceName ? { ...invoice, items: withReturnQty(invoice.items, key, newQty) } : invoice
+    ));
   };
 
   const handleFixedChargeToggle = (invoiceName: string, accountHead: string, checked: boolean) => {
@@ -1084,7 +1075,7 @@ export default function MultiInvoiceReturn({
                       </thead>
                       <tbody className="divide-y divide-gray-200 dark:divide-gray-600">
                         {invoice.items.map((item) => (
-                          <tr key={item.item_code} className="hover:bg-gray-50 dark:hover:bg-gray-600">
+                          <tr key={lineKey(item)} className="hover:bg-gray-50 dark:hover:bg-gray-600">
                             <td className="px-4 py-3">
                               <div className="flex items-center space-x-2">
                                 <Package className="w-4 h-4 text-blue-500" />
@@ -1118,7 +1109,7 @@ export default function MultiInvoiceReturn({
                                 <button
                                   onClick={() => handleReturnQtyChange(
                                     invoice.name,
-                                    item.item_code,
+                                    lineKey(item),
                                     (item.return_qty || 0) - 1
                                   )}
                                   disabled={!item.return_qty || item.return_qty <= 0}
@@ -1133,7 +1124,7 @@ export default function MultiInvoiceReturn({
                                   value={item.return_qty || 0}
                                   onChange={(e) => handleReturnQtyChange(
                                     invoice.name,
-                                    item.item_code,
+                                    lineKey(item),
                                     parseInt(e.target.value) || 0
                                   )}
                                   className={`w-12 px-1 py-1 text-center border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-1 focus:ring-beveren-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-xs ${NO_NATIVE_SPINNER}`}
@@ -1142,7 +1133,7 @@ export default function MultiInvoiceReturn({
                                 <button
                                   onClick={() => handleReturnQtyChange(
                                     invoice.name,
-                                    item.item_code,
+                                    lineKey(item),
                                     (item.return_qty || 0) + 1
                                   )}
                                   disabled={item.available_qty === 0 || (item.return_qty || 0) >= item.available_qty}
