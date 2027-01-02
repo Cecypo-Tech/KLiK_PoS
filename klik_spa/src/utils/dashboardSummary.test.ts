@@ -205,13 +205,13 @@ describe("contextParts", () => {
   it("counts credit sales and leaves returns to the Credited figure", () => {
     const parts = contextParts(
       summary({ date_from: "2026-09-06", date_to: "2026-09-06" }, { credit_invoices: 2, returns: 1, returns_total: -100 }));
-    expect(parts).toEqual(["7 sales", "2 on credit", "2026-09-06"]);
+    expect(parts).toEqual(["7 sales", "2 on credit", "Sep 6, 2026"]);
   });
 
   it("stays quiet about credit and returns when there are none", () => {
     expect(contextParts(summary({ date_from: "2026-09-06", date_to: "2026-09-06" }))).toEqual([
       "7 sales",
-      "2026-09-06",
+      "Sep 6, 2026",
     ]);
   });
 });

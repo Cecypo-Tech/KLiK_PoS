@@ -16,7 +16,7 @@ interface Props {
 export default function ExceptionStrip({ exceptions, coversMoreThanScope, onNavigate }: Props) {
   if (exceptions.length === 0) {
     return (
-      <section className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+      <section className="flex items-center gap-2 self-start rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
         <CheckCircle2 className="h-4 w-4 text-emerald-500" />
         All clear
       </section>
@@ -24,7 +24,7 @@ export default function ExceptionStrip({ exceptions, coversMoreThanScope, onNavi
   }
 
   return (
-    <section className="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+    <section className="self-start rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
       <div className="border-b border-gray-100 px-4 py-3 dark:border-gray-700">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
           <AlertTriangle className="h-4 w-4 text-amber-500" />

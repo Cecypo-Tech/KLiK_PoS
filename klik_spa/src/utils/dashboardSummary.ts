@@ -1,3 +1,5 @@
+import { formatDateOnly } from "./time";
+
 /**
  * The shapes and the pure logic behind the Sales Dashboard.
  *
@@ -239,7 +241,8 @@ export function contextParts(summary: DashboardSummary): string[] {
   } else if (scope.fallback === "today") {
     parts.push("no shift open — showing today");
   } else if (scope.date_from && scope.date_to) {
-    parts.push(scope.date_from === scope.date_to ? scope.date_from : `${scope.date_from} to ${scope.date_to}`);
+    const [from, to] = [formatDateOnly(scope.date_from), formatDateOnly(scope.date_to)];
+    parts.push(from === to ? from : `${from} to ${to}`);
   }
 
   return parts;

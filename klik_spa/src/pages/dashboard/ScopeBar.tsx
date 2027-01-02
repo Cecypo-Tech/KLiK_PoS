@@ -62,7 +62,7 @@ export default function ScopeBar({ request, availableProfiles, onChange }: Props
             onClick={() => onChange({ ...request, range })}
             className={`h-full rounded-md px-3 text-sm font-medium transition-colors max-sm:flex-1 max-sm:px-1 ${
               request.range === range
-                ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-900 dark:text-beveren-300"
+                ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-600 dark:text-white"
                 : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
             }`}
           >
