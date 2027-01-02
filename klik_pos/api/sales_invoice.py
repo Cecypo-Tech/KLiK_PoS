@@ -2038,7 +2038,7 @@ def _batch_fetch_items(invoice_names):
 
 	placeholders, params = _sql_in_clause(invoice_names)
 	items_query = """
-		SELECT parent, item_code, qty, rate, amount
+		SELECT name, parent, item_code, qty, rate, amount
 		FROM `tabSales Invoice Item`
 		WHERE parent IN ({})
 	""".format(placeholders)
@@ -2051,6 +2051,7 @@ def _batch_fetch_items(invoice_names):
 			items_map[item.parent] = []
 		items_map[item.parent].append(
 			{
+				"name": item.name,
 				"item_code": item.item_code,
 				"qty": item.qty,
 				"rate": item.rate,
@@ -2103,33 +2104,58 @@ def _process_invoices(invoices, cashier_names_map, payment_methods_map, items_ma
 
 def _calculate_return_quantities(invoice, items):
 	"""Calculate return quantities for credit note invoices."""
-	item_codes = [item["item_code"] for item in items]
-	if not item_codes:
-		return
+	returned = _returned_qty_by_line([invoice.name])
+	for item in items:
+		item["returned_qty"] = returned.get(item["name"], 0)
+		item["available_qty"] = round(item["qty"] - item["returned_qty"], 6)
 
-	item_placeholders, item_params = _sql_in_clause(item_codes)
-	returns_query = """
-		SELECT sii.item_code, COALESCE(SUM(ABS(sii.qty)), 0) as total_returned_qty
+
+def _returned_qty_by_line(invoice_names):
+	"""{sale line's row name: quantity already returned} for the given sales.
+
+	By line, not item code: one item may be sold on two lines, and returning one of them must
+	leave the other returnable. Older credit notes do not name the sale's line; what they took
+	back fills that item's lines in order.
+	"""
+	if not invoice_names:
+		return {}
+
+	placeholders, params = _sql_in_clause(invoice_names)
+	lines = frappe.db.sql(
+		f"""
+		SELECT name, parent, item_code, qty FROM `tabSales Invoice Item`
+		WHERE parent IN ({placeholders}) ORDER BY parent, idx
+		""",
+		params,
+		as_dict=True,
+	)
+	credited = frappe.db.sql(
+		f"""
+		SELECT si.return_against, sii.sales_invoice_item, sii.item_code, SUM(ABS(sii.qty)) AS qty
 		FROM `tabSales Invoice` si
 		JOIN `tabSales Invoice Item` sii ON si.name = sii.parent
-		WHERE si.is_return = 1
-		  AND si.return_against = %s
-		  AND sii.item_code IN ({})
-		  AND si.docstatus = 1
-		  AND si.customer = %s
-		GROUP BY sii.item_code
-	""".format(item_placeholders)
-
-	returns_data = frappe.db.sql(
-		returns_query, (invoice.name, *item_params, invoice.customer), as_dict=True
+		WHERE si.is_return = 1 AND si.docstatus = 1 AND si.return_against IN ({placeholders})
+		GROUP BY si.return_against, sii.sales_invoice_item, sii.item_code
+		""",
+		params,
+		as_dict=True,
 	)
-	returned_qty_map = {row.item_code: row.total_returned_qty for row in returns_data}
 
-	# Update items with return data
-	for item in items:
-		returned_qty_value = returned_qty_map.get(item["item_code"], 0)
-		item["returned_qty"] = round(float(returned_qty_value), 6)
-		item["available_qty"] = round(item["qty"] - returned_qty_value, 6)
+	returned = {line.name: 0.0 for line in lines}
+	unlinked = {}
+	for row in credited:
+		if row.sales_invoice_item in returned:
+			returned[row.sales_invoice_item] += flt(row.qty)
+		else:
+			key = (row.return_against, row.item_code)
+			unlinked[key] = unlinked.get(key, 0) + flt(row.qty)
+	for line in lines:
+		key = (line.parent, line.item_code)
+		taken = min(unlinked.get(key, 0), max(flt(line.qty) - returned[line.name], 0))
+		if taken:
+			returned[line.name] += taken
+			unlinked[key] -= taken
+	return {name: round(qty, 6) for name, qty in returned.items()}
 
 
 @frappe.whitelist()
@@ -2411,36 +2437,16 @@ def _get_invoice_items_with_returns(invoice_id, customer):
 			price_list_rate, discount_amount, discount_percentage
 		FROM `tabSales Invoice Item`
 		WHERE parent = %s
+		ORDER BY idx
 	"""
 	items_data = frappe.db.sql(items_query, (invoice_id,), as_dict=True)
 
-	# Batch fetch return quantities for all items at once
-	item_codes = [item.item_code for item in items_data]
-	returned_qty_map = {}
-
-	if item_codes:
-		item_placeholders, item_params = _sql_in_clause(item_codes)
-		returns_query = """
-			SELECT sii.item_code, COALESCE(SUM(ABS(sii.qty)), 0) as total_returned_qty
-			FROM `tabSales Invoice` si
-			JOIN `tabSales Invoice Item` sii ON si.name = sii.parent
-			WHERE si.is_return = 1
-			  AND si.return_against = %s
-			  AND sii.item_code IN ({})
-			  AND si.docstatus = 1
-			  AND si.customer = %s
-			GROUP BY sii.item_code
-		""".format(item_placeholders)
-
-		returns_data = frappe.db.sql(
-			returns_query, (invoice_id, *item_params, customer), as_dict=True
-		)
-		returned_qty_map = {row.item_code: row.total_returned_qty for row in returns_data}
+	returned = _returned_qty_by_line([invoice_id])
 
 	# Build items list with return data
 	items = []
 	for item in items_data:
-		returned_qty_value = returned_qty_map.get(item.item_code, 0)
+		returned_qty_value = returned.get(item.name, 0)
 		available_qty = round(item.qty - returned_qty_value, 6)
 
 		items.append(
@@ -5864,44 +5870,11 @@ def get_customer_invoices_for_return(customer, start_date=None, end_date=None, s
 			all_items = frappe.get_all(
 				"Sales Invoice Item",
 				filters={"parent": ["in", invoice_names]},
-				fields=["parent", "item_code", "item_name", "qty", "rate", "amount"],
+				fields=["name", "parent", "item_code", "item_name", "qty", "rate", "amount"],
 				order_by="parent, idx",
 			)
 
-		# Batch fetch all returned quantities for all items at once
-		returned_qty_map = {}
-		if all_items:
-			item_codes = list(set([item.item_code for item in all_items]))
-			_invoice_item_pairs = [(item.parent, item.item_code) for item in all_items]
-
-			if item_codes:
-				invoice_placeholders, invoice_params = _sql_in_clause(invoice_names)
-				item_placeholders, item_params = _sql_in_clause(item_codes)
-				# Create a more efficient query to get all returned quantities
-				returns_query = """
-					SELECT
-						rsi.return_against as original_invoice,
-						sii.item_code,
-						COALESCE(SUM(ABS(sii.qty)), 0) as total_returned_qty
-					FROM `tabSales Invoice` rsi
-					JOIN `tabSales Invoice Item` sii ON rsi.name = sii.parent
-					WHERE rsi.is_return = 1
-					  AND rsi.return_against IN ({})
-					  AND sii.item_code IN ({})
-					  AND rsi.docstatus = 1
-					  AND rsi.customer = %s
-					GROUP BY rsi.return_against, sii.item_code
-				""".format(
-					invoice_placeholders,
-					item_placeholders,
-				)
-
-				returns_data = frappe.db.sql(
-					returns_query, (*invoice_params, *item_params, customer), as_dict=True
-				)
-				returned_qty_map = {
-					(row.original_invoice, row.item_code): row.total_returned_qty for row in returns_data
-				}
+		returned = _returned_qty_by_line(invoice_names)
 
 		# Group items by invoice and calculate returned quantities
 		invoice_items_map = {}
@@ -5909,7 +5882,7 @@ def get_customer_invoices_for_return(customer, start_date=None, end_date=None, s
 			if item.parent not in invoice_items_map:
 				invoice_items_map[item.parent] = []
 
-			returned_qty_value = returned_qty_map.get((item.parent, item.item_code), 0)
+			returned_qty_value = returned.get(item.name, 0)
 			item.returned_qty = returned_qty_value
 			item.available_qty = round(
 				item.qty - returned_qty_value, 6
