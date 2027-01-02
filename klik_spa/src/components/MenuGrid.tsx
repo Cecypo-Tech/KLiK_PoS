@@ -7,7 +7,7 @@ import { useTheme } from "../hooks/useTheme";
 import { useProduct } from "../providers/ProductProvider";
 import { usePOSProfileStore } from "../stores/posProfileStore";
 import { useCartStore } from "../stores/cartStore";
-import { Settings, LogOut, Moon, Sun, Grid3X3, List, Store, RefreshCw, Lock, Unlock, Keyboard, Zap, Scan } from "lucide-react";
+import { Settings, LogOut, Moon, Sun, Grid3X3, List, Store, RefreshCw, Lock, Unlock, Keyboard, Zap, Scan, PanelBottomClose, PanelBottomOpen } from "lucide-react";
 import { toast } from "react-toastify";
 import { clearCacheAndReload } from "../utils/clearCache";
 import { isItemOutOfStock } from "../utils/stock";
@@ -18,6 +18,7 @@ import SearchBar from "./SearchBar";
 import SalespersonAuthModal from "./dialog/SalespersonAuthModal";
 import { useSalespersonStore } from "../stores/salespersonStore";
 import KeyboardShortcutsPanel from "./KeyboardShortcutsPanel";
+import { useLinePanelStore } from "../stores/linePanelStore";
 import QuickEntryDialog from "./QuickEntryDialog";
 import CartSaleType from "./order/CartSaleType";
 import { CustomerSearchSection } from "./order/CustomerSearchSection";
@@ -60,6 +61,7 @@ export default function MenuGrid({ onRefreshStock, onScanBarcode, headerOnly = f
   
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showSalespersonModal, setShowSalespersonModal] = useState(false);
+  const { open: linePanelOpen, setOpen: setLinePanelOpen } = useLinePanelStore();
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showQuickEntry, setShowQuickEntry] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>(defaultView);
@@ -256,6 +258,18 @@ export default function MenuGrid({ onRefreshStock, onScanBarcode, headerOnly = f
                   <Scan className="w-4 h-4" />
                 </button>
               )
+            )}
+            {headerOnly && (
+              <button
+                onClick={() => setLinePanelOpen(!linePanelOpen)}
+                className="p-1.5 rounded-lg text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                title={linePanelOpen ? "Hide item details" : "Show item details"}
+                aria-label="Item details"
+                aria-expanded={linePanelOpen}
+                type="button"
+              >
+                {linePanelOpen ? <PanelBottomClose className="w-4 h-4" /> : <PanelBottomOpen className="w-4 h-4" />}
+              </button>
             )}
             <button
               id="pos-shortcuts-btn"

@@ -6,7 +6,7 @@ import { mergesSameItem, useCartStore } from "../../stores/cartStore";
 import { useProductStore } from "../../stores/productStore";
 import { toast } from "react-toastify";
 import { fractionInWholeUnit } from "../../utils/lineEdits";
-import { ShoppingCart } from "lucide-react";
+import { ChevronDown, ShoppingCart } from "lucide-react";
 import { extractErrorFromException } from "../../utils/errorExtraction";
 import { getBatches } from "../../utils/batch";
 import { getSerials } from "../../utils/serial";
@@ -39,6 +39,7 @@ import { usePosShortcutLayer } from "../../hooks/usePosShortcutLayer";
 import { usePOSProfileStore } from "../../stores/posProfileStore";
 import { quotesAllowed } from "../../utils/quotesAllowed";
 import CartSaleType from "./CartSaleType";
+import { useLinePanelStore } from "../../stores/linePanelStore";
 import { useSalespersonStore } from "../../stores/salespersonStore";
 import { getEffectiveDisplayRate, getEffectiveItemRate } from "../../utils/cartPricing";
 import { shouldRestorePersistedDiscount } from "../../utils/persistedDiscounts";
@@ -101,6 +102,7 @@ export default function OrderSummary({
   const [isSavingQuote, setIsSavingQuote] = useState(false);
   const [savedQuote, setSavedQuote] = useState<{ name: string; customerName: string; phone: string } | null>(null);
   // Grid mode only.
+  const { open: linePanelOpen, setOpen: setLinePanelOpen } = useLinePanelStore();
   const gridRef = useRef<LineGridHandle>(null);
   const [selectedLineId, setSelectedLineId] = useState<string | null>(null); // same id: React bails out, no re-render
   const [descriptionFor, setDescriptionFor] = useState<string | null>(null);
@@ -708,7 +710,10 @@ export default function OrderSummary({
   useLineGridShortcuts(
     {
       focusEntry,
-      focusPanel: () => document.getElementById("pos-line-panel")?.focus(),
+      focusPanel: () => {
+        setLinePanelOpen(true);
+        requestAnimationFrame(() => document.getElementById("pos-line-panel")?.focus()); // once it is shown
+      },
       // One help panel: the top bar's (MenuGrid, header-only in grid mode).
       toggleHelp: () => document.getElementById("pos-shortcuts-btn")?.click(),
     },
@@ -849,9 +854,12 @@ export default function OrderSummary({
     // Nothing picked (or it was removed): follow the line the cart last added to or bumped.
     const selectedId = lineIds(selectedLineId) ?? lineIds(highlightItemId);
     const selected = cartItems.find((i) => i.id === selectedId);
+    // Serial and batch numbers are picked in the panel, so such a line always shows it.
+    const needsPanel = Boolean(selected?.has_serial_no || selected?.has_batch_no);
+    const panelShown = linePanelOpen || needsPanel;
     const descriptionLine = cartItems.find((i) => i.id === descriptionFor);
     return (
-      <div className="h-full flex max-md:flex-col bg-white dark:bg-gray-800">
+      <div className={`h-full flex ${linePanelOpen ? "max-md:flex-col" : "flex-col"} bg-white dark:bg-gray-800`}>
         {/* The payment page sits over the cart: nothing under it may take focus or a stray key. */}
         <div className="contents" inert={showPaymentDialog}>
         <div className="flex-1 min-w-0 min-h-0 flex flex-col">
@@ -875,13 +883,32 @@ export default function OrderSummary({
             />
           </div>
         </div>
-        <div className="@container w-[300px] max-md:w-full xl:w-[380px] shrink-0 flex flex-col border-l max-md:border-l-0 max-md:border-t border-gray-200 dark:border-gray-700 shadow-lg">
+        {/* Closed, the grid takes the full width and the totals move below it, as on a phone. */}
+        <div
+          className={`@container shrink-0 flex flex-col border-gray-200 dark:border-gray-700 shadow-lg ${
+            linePanelOpen
+              ? "w-[300px] max-md:w-full xl:w-[380px] border-l max-md:border-l-0 max-md:border-t"
+              : "w-full md:w-[380px] md:self-end border-t md:border-l"
+          }`}
+        >
           {/* The customer sits in the top bar on this layout; the panel is the line and the totals. */}
           <div className="px-4 empty:hidden"><CustomerLoyaltySummary customer={selectedCustomer} currencySymbol={currency_symbol} /></div>
+          {linePanelOpen && !needsPanel && (
+            <button
+              type="button"
+              onClick={() => { setLinePanelOpen(false); if (!isPhone) focusEntry(); }} // on a phone that would raise the keyboard
+              title="Hide item details"
+              aria-label="Hide item details"
+              className={`${selected ? "flex" : "flex max-md:hidden"} w-full shrink-0 items-center justify-center py-0.5 max-md:py-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:text-gray-500 dark:hover:bg-gray-700 dark:hover:text-gray-300`}
+            >
+              <ChevronDown className="h-4 w-4" />
+            </button>
+          )}
+          {/* Hidden, not unmounted: the row's own effects (its stock and batch lookups) keep running. */}
           <div
             id="pos-line-panel"
             tabIndex={-1}
-            className="flex-1 max-md:flex-none max-md:max-h-[24vh] overflow-y-auto cart-scroll outline-none focus-visible:ring-2 focus-visible:ring-beveren-400/50"
+            className={`${panelShown ? "" : "hidden"} ${linePanelOpen ? "flex-1 max-md:flex-none" : "md:max-h-[40vh]"} max-md:max-h-[24vh] overflow-y-auto cart-scroll outline-none focus-visible:ring-2 focus-visible:ring-beveren-400/50`}
             onKeyDown={(e) => {
               // Esc goes back to the grid, unless it belongs to a modal/popup opened from the panel.
               if (e.key !== "Escape" || (e.target as HTMLElement).closest(".fixed, [role='dialog']")) return;
