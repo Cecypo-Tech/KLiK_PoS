@@ -29,6 +29,7 @@ describe("MenuGrid", () => {
     for (const s of ['id="pos-search-input"', 'data-stub="category-tabs"', 'data-stub="product-grid"', 'data-mode="cart"', 'title="Grid View"']) {
       expect(html).toContain(s);
     }
+    expect(html).not.toContain('aria-label="Item details"');
     expect(html).not.toContain('data-stub="customer"'); // the cart panel carries it on this layout
   });
 
@@ -39,7 +40,7 @@ describe("MenuGrid", () => {
     for (const s of ['id="pos-search-input"', 'data-stub="category-tabs"', 'data-stub="product-grid"', 'title="Grid View"']) {
       expect(html).not.toContain(s);
     }
-    for (const s of ['id="pos-shortcuts-btn"', 'data-mode="grid"', 'title="Scan Barcode"', 'title="Keyboard shortcuts (?)"', 'aria-label="Quick entry"', "Till 1", 'aria-label="User menu"']) {
+    for (const s of ['id="pos-shortcuts-btn"', 'data-mode="grid"', 'title="Scan Barcode"', 'title="Keyboard shortcuts (?)"', 'aria-label="Quick entry"', 'aria-label="Item details"', "Till 1", 'aria-label="User menu"']) {
       expect(html).toContain(s);
     }
   });
