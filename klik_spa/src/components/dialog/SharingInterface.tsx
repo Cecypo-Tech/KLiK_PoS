@@ -289,8 +289,8 @@ export default function SharingInterface({
             <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200">
               {emailPreview ? (
                 <>
-                  <p className="text-sm text-gray-600 mb-2">Subject: {emailPreview.subject}</p>
-                  <div className="text-sm text-gray-900" dangerouslySetInnerHTML={{ __html: emailPreview.message }} />
+                  <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">Subject: {emailPreview.subject}</p>
+                  <div className="text-sm text-gray-900 dark:text-gray-100" dangerouslySetInnerHTML={{ __html: emailPreview.message }} />
                 </>
               ) : (
                 <p className="text-sm text-gray-500">Loading preview…</p>
@@ -362,7 +362,7 @@ export default function SharingInterface({
               </div>
             )}
             <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200">
-              <div className="text-sm text-gray-900 whitespace-pre-wrap">{getProcessedMessage()}</div>
+              <div className="text-sm text-gray-900 whitespace-pre-wrap dark:text-gray-100">{getProcessedMessage()}</div>
             </div>
           </div>
           <button onClick={sendWhatsApp} disabled={!sharingData.phone || isSendingWhatsapp || !modeEnabled} className="w-full py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-gray-700 dark:disabled:text-gray-300">
@@ -400,7 +400,7 @@ export default function SharingInterface({
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">SMS Message Preview</label>
             <div className="bg-teal-50 dark:bg-teal-900/20 rounded-lg p-4 border border-teal-200">
-              <div className="text-sm text-gray-900">
+              <div className="text-sm text-gray-900 dark:text-gray-100">
                 <p>Hi {sharingData.name || "Customer"}!</p>
                 <p className="mt-1">Thank you for your purchase at KLiK PoS.</p>
                 <p className="mt-1">Invoice Total: {formatCurrencyWithSymbol(calculations.grandTotal, displayCurrencySymbol)}</p>

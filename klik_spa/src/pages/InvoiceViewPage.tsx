@@ -32,6 +32,7 @@ import {
 
 
 import PaymentDialog from "../components/dialog/PaymentDialog";
+import ShareInvoiceDialog from "../components/dialog/ShareInvoiceDialog";
 import SalespersonAuthModal from "../components/dialog/SalespersonAuthModal";
 import { useInvoiceDetails } from "../hooks/useInvoiceDetails";
 import { useCustomerStatistics } from "../hooks/useCustomerStatistics";
@@ -76,9 +77,7 @@ export default function InvoiceViewPage() {
   const navigate = useNavigate()
   const isPhone = useMediaQuery("(max-width: 767px)")
 
-  // PaymentDialog state for sharing
-  const [showPaymentDialog, setShowPaymentDialog] = useState(false)
-  const [sharingMode, setSharingMode] = useState<string | null>(null)
+  const [sharingMode, setSharingMode] = useState<"email" | "whatsapp" | "sms" | null>(null)
 
   // Return modals state
   const [showSingleReturn, setShowSingleReturn] = useState(false)
@@ -465,7 +464,6 @@ export default function InvoiceViewPage() {
                   className="group relative p-2 text-blue-600 hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-900 rounded-lg transition-all duration-200"
                   onClick={() => {
                     setSharingMode('email')
-                    setShowPaymentDialog(true)
                   }}
                 >
                   <MailPlus size={20} />
@@ -479,7 +477,6 @@ export default function InvoiceViewPage() {
                     className="group relative p-2 text-green-600 hover:bg-green-100 dark:text-green-400 dark:hover:bg-green-900 rounded-lg transition-all duration-200"
                     onClick={() => {
                       setSharingMode('whatsapp')
-                      setShowPaymentDialog(true)
                     }}
                   >
                     <MessageCirclePlus size={20} />
@@ -494,7 +491,6 @@ export default function InvoiceViewPage() {
                     className="group relative p-2 text-blue-600 hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-900 rounded-lg transition-all duration-200"
                     onClick={() => {
                       setSharingMode('sms')
-                      setShowPaymentDialog(true)
                     }}
                   >
                     <MessageSquarePlus size={20} />
@@ -951,58 +947,8 @@ export default function InvoiceViewPage() {
         <BottomNavigation />
       </div>
 
-      {/* PaymentDialog for Sharing */}
-      {showPaymentDialog && (
-        <PaymentDialog
-          isOpen={showPaymentDialog}
-          backLabel="Back to invoice"
-          onClose={() => {
-            setShowPaymentDialog(false)
-            setSharingMode(null)
-          }}
-          cartItems={[]}
-          appliedCoupons={[]}
-          selectedCustomer={{
-            id: invoice.customer,
-            name: invoice.customer,
-            email: invoice.customer_address_doc?.email_id || '',
-            phone: invoice.customer_address_doc?.phone || '',
-            type: 'individual',
-            status: 'active',
-            loyaltyPoints: 0,
-            totalOrders: 0,
-            totalSpent: 0,
-
-            address: {
-              addressType: 'Billing',
-              // @ts-expect-error just ignore
-              streetName: invoice.customer_address_doc?.address_line1 || '',
-              buildingNumber: '',
-              subdivisionName: '',
-              cityName: '',
-              postalCode: '',
-              country: posDetails?.company?.country || '',
-              isPrimary: true
-            },
-            vatNumber: '',
-            registrationScheme: '',
-            registrationNumber: '',
-            preferredPaymentMethod: 'Cash',
-            tags: []
-          }}
-          onCompletePayment={() => {
-            setShowPaymentDialog(false)
-            setSharingMode(null)
-          }}
-          onHoldOrder={() => {
-            setShowPaymentDialog(false)
-            setSharingMode(null)
-          }}
-          isMobile={isPhone}
-          isFullPage={false}
-          initialSharingMode={sharingMode}
-          externalInvoiceData={invoice}
-        />
+      {sharingMode && (
+        <ShareInvoiceDialog mode={sharingMode} invoice={invoice} posDetails={posDetails} onClose={() => setSharingMode(null)} />
       )}
 
       {showDraftPaymentDialog && (
