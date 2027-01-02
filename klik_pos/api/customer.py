@@ -5,7 +5,7 @@ import frappe
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.accounts.party import get_party_details
 from frappe import _
-from frappe.utils import flt, getdate, today
+from frappe.utils import cint, flt, getdate, today
 from frappe.utils.nestedset import get_descendants_of
 
 from klik_pos.klik_pos.utils import get_current_pos_profile, get_user_default_company, till_currency
@@ -15,7 +15,7 @@ from .sql_builder import apply_sql_permissions
 
 
 @frappe.whitelist(allow_guest=True)
-def get_customers(limit: int = 100, start: int = 0, search: str = ""):
+def get_customers(limit: int = 100, start: int = 0, search: str = "", with_order_total: int = 0):
     try:
         pos_profile = get_current_pos_profile()
         business_type = getattr(pos_profile, "custom_business_type", "B2C")
@@ -99,8 +99,11 @@ def get_customers(limit: int = 100, start: int = 0, search: str = ""):
         
         where_clause = " AND ".join(where_conditions)
         
+        # The customers page's order total: every customer the list covers, not just this page.
+        # Asked for, since the till's customer picker runs this query on each search.
+        order_total = f", COALESCE(SUM(({total_orders_sql('c.name')})), 0) as orders" if cint(with_order_total) else ""
         count_query = f"""
-            SELECT COUNT(c.name) as total
+            SELECT COUNT(c.name) as total{order_total}
             FROM `tabCustomer` c
             WHERE {where_clause}
         """
@@ -160,6 +163,7 @@ def get_customers(limit: int = 100, start: int = 0, search: str = ""):
             "success": True,
             "data": customers,
             "total_count": total_count,
+            "total_orders": total_count_result[0].get("orders") if total_count_result else None,
             "start": offset_val,
             "limit": limit_val,
         }
@@ -837,35 +841,6 @@ def get_customer_statistics(customer_id):
     except Exception as e:
         frappe.log_error(frappe.get_traceback(), "Error fetching customer statistics")
         return {"success": False, "error": str(e)}
-
-
-@frappe.whitelist(allow_guest=True)
-def get_global_totals():
-    """Return global totals for customers and invoices for dashboard cards."""
-    try:
-        total_customers = frappe.db.count("Customer")
-        total_invoices = frappe.db.count(
-            "Sales Invoice",
-            filters={
-                "docstatus": 1,
-                "is_return": 0,
-                "status": ["!=", "Cancelled"],
-                "custom_pos_opening_entry": ["!=", ""],  # Only POS-created invoices
-            },
-        )
-        return {
-            "success": True,
-            "total_customers": total_customers,
-            "total_invoices": total_invoices,
-        }
-    except Exception as e:
-        frappe.log_error(frappe.get_traceback(), "Get Global Customer Totals Error")
-        return {
-            "success": False,
-            "error": str(e),
-            "total_customers": 0,
-            "total_invoices": 0,
-        }
 
 
 @frappe.whitelist(allow_guest=False)

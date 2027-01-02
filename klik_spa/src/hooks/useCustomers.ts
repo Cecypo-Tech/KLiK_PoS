@@ -363,13 +363,15 @@ export const useCustomerForm = (customer: Customer | null | undefined, prefilled
   };
 };
 
-export function useCustomers(searchQuery?: string) {
+/** `withOrderTotal`: also count the orders of every customer the list covers (the customers page). */
+export function useCustomers(searchQuery?: string, withOrderTotal = false) {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<Error | null>(null);
   const [start, setStart] = useState<number>(0);
   const [hasMore, setHasMore] = useState<boolean>(false);
   const [totalCount, setTotalCount] = useState<number>(0);
+  const [totalOrders, setTotalOrders] = useState<number>(0);
 
   const fetchCustomers = async (search?: string, append = false) => {
     setIsLoading(true);
@@ -378,6 +380,7 @@ export function useCustomers(searchQuery?: string) {
       const params = new URLSearchParams();
       if (search) params.set('search', search);
       params.set('limit', '100');
+      if (withOrderTotal) params.set('with_order_total', '1');
       params.set('start', String(append ? start : 0));
       const searchParam = `?${params.toString()}`;
 
@@ -425,6 +428,7 @@ export function useCustomers(searchQuery?: string) {
       setCustomers(prev => append ? [...prev, ...enhanced] : enhanced);
       const total = resData.message.total_count || 0;
       setTotalCount(total);
+      setTotalOrders(Number(resData.message.total_orders || 0));
       const nextStart = (append ? start : 0) + enhanced.length;
       setStart(nextStart);
       setHasMore(nextStart < total);
@@ -464,6 +468,7 @@ export function useCustomers(searchQuery?: string) {
     addCustomer,
     hasMore,
     totalCount,
+    totalOrders,
     loadMore,
   };
 }

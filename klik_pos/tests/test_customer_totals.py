@@ -104,3 +104,17 @@ class TestCustomerTotalsAgree(FrappeTestCase):
 			frappe.utils.flt(row["custom_total_spent"], 2),
 			frappe.utils.flt(stats["data"]["total_spent"], 2),
 		)
+
+	def test_total_orders_covers_the_whole_list_not_the_loaded_page(self):
+		first = _make_customer("Totals Page Customer 1")
+		second = _make_customer("Totals Page Customer 2")
+		_make_invoice(first, rate=100)
+		_make_invoice(second, rate=100)
+		sale = _make_invoice(second, rate=100)
+		_make_invoice(second, rate=100, qty=-1, is_return=1, return_against=sale.name)
+
+		result = get_customers(limit=1, search="Totals Page Customer", with_order_total=1)
+		self.assertEqual(len(result["data"]), 1)
+		self.assertEqual(result["total_count"], 2)
+		# Three sales; the return is not an order. Same rule as each row's Orders figure.
+		self.assertEqual(result["total_orders"], 3)

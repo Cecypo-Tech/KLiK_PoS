@@ -121,7 +121,9 @@ export default function ExpensesPage() {
         <ExpenseForm types={types} saving={saving} onSave={save} />
         <ExpenseList rows={rows} qz={qz} currency={posDetails?.currency_symbol ?? posDetails?.currency ?? ""} />
       </div>
-      <BottomNavigation />
+      <div className="lg:hidden">
+        <BottomNavigation />
+      </div>
     </div>
   );
 }
