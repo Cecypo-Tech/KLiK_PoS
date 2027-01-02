@@ -1,5 +1,6 @@
 "use client";
 
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react";
 import { mergesSameItem, useCartStore } from "../../stores/cartStore";
 import { useProductStore } from "../../stores/productStore";
@@ -43,7 +44,7 @@ import { getEffectiveDisplayRate, getEffectiveItemRate } from "../../utils/cartP
 import { shouldRestorePersistedDiscount } from "../../utils/persistedDiscounts";
 import { roundCurrency } from "../../utils/currencyMath";
 import { formatCartWeight, getCartNetWeight } from "../../utils/cartWeight";
-import { CART_ROW_GRID } from "./cartTableLayout";
+import { CART_ROW_GRID, CART_ROW_GRID_TOUCH } from "./cartTableLayout";
 import { discountForOverride } from "../../utils/rateOverrides";
 import LineGrid, { type LineGridHandle } from "./LineGrid";
 import DescriptionDialog from "./DescriptionDialog";
@@ -65,6 +66,7 @@ export default function OrderSummary({
   layout = "cart",
 }: OrderSummaryProps) {
   const isGrid = layout === "grid";
+  const isPhone = useMediaQuery("(max-width: 767px)");
   const {
     cartItems,
     selectedCustomer,
@@ -735,7 +737,7 @@ export default function OrderSummary({
         currencySymbol={currency_symbol}
       />
       {/* Desktop carries it in the top bar; the phone cart has no top bar. */}
-      {isMobile && <div className="mt-3"><CartSaleType /></div>}
+      {isMobile && <div className="px-4 py-3"><CartSaleType /></div>}
     </div>
   );
 
@@ -802,7 +804,7 @@ export default function OrderSummary({
           selectedCustomer={selectedCustomer}
           onCompletePayment={handleCompletePayment}
           onHoldOrder={() => setShowPaymentDialog(false)}
-          isMobile={isMobile}
+          isMobile={isMobile || isPhone}
           itemDiscounts={itemDiscounts}
           totalItemDiscount={totalItemDiscount}
         />
@@ -849,10 +851,10 @@ export default function OrderSummary({
     const selected = cartItems.find((i) => i.id === selectedId);
     const descriptionLine = cartItems.find((i) => i.id === descriptionFor);
     return (
-      <div className="h-full flex bg-white dark:bg-gray-800">
+      <div className="h-full flex max-md:flex-col bg-white dark:bg-gray-800">
         {/* The payment page sits over the cart: nothing under it may take focus or a stray key. */}
         <div className="contents" inert={showPaymentDialog}>
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 min-h-0 flex flex-col">
           <div className="flex-1 overflow-y-auto cart-scroll">
             <LineGrid
               ref={gridRef}
@@ -873,13 +875,13 @@ export default function OrderSummary({
             />
           </div>
         </div>
-        <div className="@container w-[300px] xl:w-[380px] shrink-0 flex flex-col border-l border-gray-200 dark:border-gray-700 shadow-lg">
+        <div className="@container w-[300px] max-md:w-full xl:w-[380px] shrink-0 flex flex-col border-l max-md:border-l-0 max-md:border-t border-gray-200 dark:border-gray-700 shadow-lg">
           {/* The customer sits in the top bar on this layout; the panel is the line and the totals. */}
           <div className="px-4 empty:hidden"><CustomerLoyaltySummary customer={selectedCustomer} currencySymbol={currency_symbol} /></div>
           <div
             id="pos-line-panel"
             tabIndex={-1}
-            className="flex-1 overflow-y-auto cart-scroll outline-none focus-visible:ring-2 focus-visible:ring-beveren-400/50"
+            className="flex-1 max-md:flex-none max-md:max-h-[24vh] overflow-y-auto cart-scroll outline-none focus-visible:ring-2 focus-visible:ring-beveren-400/50"
             onKeyDown={(e) => {
               // Esc goes back to the grid, unless it belongs to a modal/popup opened from the panel.
               if (e.key !== "Escape" || (e.target as HTMLElement).closest(".fixed, [role='dialog']")) return;
@@ -890,7 +892,7 @@ export default function OrderSummary({
             {selected ? (
               cartRow(selected, true, () => {}, "facts")
             ) : (
-              <div className="text-center py-8 text-sm text-gray-500 dark:text-gray-400">
+              <div className="max-md:hidden text-center py-8 text-sm text-gray-500 dark:text-gray-400">
                 {cartItems.length ? "Select a line" : "Scan or type an item to start"}
               </div>
             )}
@@ -944,11 +946,11 @@ export default function OrderSummary({
         {/* A table like the product list: one header, rows split by a rule, no cards. */}
         {cartItems.length > 0 && (
           <div
-            className={`${CART_ROW_GRID} sticky top-0 z-10 px-3 py-1.5 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400`}
+            className={`${isMobile ? CART_ROW_GRID_TOUCH : CART_ROW_GRID} sticky top-0 z-10 px-3 py-1.5 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400`}
           >
             <span>Item</span>
             <span className="text-center">Qty</span>
-            <span className="text-right">Rate</span>
+            {isMobile ? null : <span className="text-right">Rate</span>}
             <span className="text-right">Total</span>
           </div>
         )}

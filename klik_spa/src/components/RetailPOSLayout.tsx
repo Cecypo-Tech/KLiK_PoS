@@ -5,6 +5,7 @@ import { useCartStore } from "../stores/cartStore";
 import MenuGrid from "./MenuGrid";
 import OrderSummary from "./order/OrderSummary";
 import MobilePOSLayout from "./MobilePOSLayout";
+import BottomNavigation from "./BottomNavigation";
 import LoadingSpinner from "./LoadingSpinner";
 import BarcodeScannerModal from "./BarcodeScanner";
 import { useMediaQuery } from "../hooks/useMediaQuery";
@@ -17,9 +18,6 @@ export default function RetailPOSLayout() {
   const [showScanner, setShowScanner] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
   const isMobile = useMediaQuery("(max-width: 1024px)");
-  // Grid tills keep the grid down to 768 px (an 800x600 counter screen); below that, the phone layout.
-  const isPhone = useMediaQuery("(max-width: 767px)");
-  
   const {
     error: productError,
     filteredItems,
@@ -69,7 +67,7 @@ export default function RetailPOSLayout() {
     searchProducts(query);
   }, [searchProducts]);
 
-  const isGrid = posDetails?.custom_default_view === "Line Entry View" && !isPhone;
+  const isGrid = posDetails?.custom_default_view === "Line Entry View";
 
   const handleBarcodeDetected = useCallback((barcode: string) => {
     setShowScanner(false);
@@ -160,12 +158,13 @@ export default function RetailPOSLayout() {
     <>
       {isGrid ? (
         <div className="flex h-screen bg-gray-50 dark:bg-gray-900 pb-2">
-          <div className="flex-1 overflow-hidden ml-20 flex flex-col">
+          <div className="flex-1 overflow-hidden ml-20 max-md:ml-0 max-md:pb-16 flex flex-col">
             <MenuGrid headerOnly onRefreshStock={handleRefreshStock} onScanBarcode={() => setShowScanner(true)} />
             <div className="flex-1 min-h-0">
               <OrderSummary layout="grid" onClearCart={clearCart} />
             </div>
           </div>
+          <div className="md:hidden"><BottomNavigation /></div>
         </div>
       ) : (
       <div className="flex h-screen bg-gray-50 dark:bg-gray-900 pb-2">

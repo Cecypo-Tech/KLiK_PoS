@@ -167,12 +167,12 @@ export default function LineGridRow({
       data-line-id={item.id}
       onClick={() => onSelect(item.id)}
       onFocus={() => onSelect(item.id)}
-      className={`border-b border-gray-100 dark:border-gray-800 ${selected ? "bg-beveren-50 dark:bg-beveren-900/20" : ""}`}
+      className={`max-md:grid max-md:grid-cols-[4rem_4.5rem_minmax(0,1fr)_auto_2.75rem] max-md:items-center max-md:py-1 max-md:[&_input]:h-10 max-md:[&_select]:h-10 border-b border-gray-100 dark:border-gray-800 ${selected ? "bg-beveren-50 dark:bg-beveren-900/20" : ""}`}
     >
       {posDetails?.custom_show_item_code_in_product_list ? (
-        <td className="px-2 py-1 truncate text-gray-900 dark:text-white" title={item.item_code || item.id}>{item.item_code || item.id}</td>
+        <td className="max-md:col-span-full px-2 py-1 truncate text-gray-900 dark:text-white" title={item.item_code || item.id}>{item.item_code || item.id}</td>
       ) : null}
-      <td className="px-2 py-1">
+      <td className="max-md:col-span-full px-2 py-1">
         <div tabIndex={0} data-row={row} data-col="item" className="rounded px-1 focus:outline-none focus:ring-2 focus:ring-beveren-500">
           <div className="truncate text-gray-900 dark:text-white" title={item.name}>
             {getItemDisplayName(item, !!posDetails?.custom_use_item_code_as_display_name)}
@@ -216,17 +216,17 @@ export default function LineGridRow({
       <td className="px-2 text-right font-semibold tabular-nums whitespace-nowrap text-beveren-600 dark:text-beveren-400">
         {formatCurrencyWithSymbol(total, currencySymbol)}
       </td>
-{compact ? null : (      <td className="text-center">
+      <td className={compact ? "md:hidden" : "text-center"}>
         <button
           type="button"
           tabIndex={-1}
           aria-label="Remove line"
           onClick={(e) => { e.stopPropagation(); onRemoveItem(item.id); }}
-          className="rounded p-0.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+          className="rounded p-0.5 max-md:p-3 text-gray-400 hover:bg-red-50 hover:text-red-600"
         >
-          <X size={14} />
+          <X size={compact ? 20 : 14} />
         </button>
-      </td>)}
+      </td>
     </tr>
   );
 }

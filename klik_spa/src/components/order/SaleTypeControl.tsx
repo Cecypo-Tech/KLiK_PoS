@@ -20,7 +20,8 @@ export default function SaleTypeControl({ value, options, onChange, disabledReas
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value as SaleType)}
-      className={`h-9 shrink-0 rounded-lg border-0 pl-3 pr-8 text-sm font-semibold text-white cursor-pointer transition-colors focus:ring-2 focus:ring-offset-1 focus:ring-beveren-400 disabled:cursor-not-allowed disabled:opacity-60 ${SALE_TYPE_COLOUR[value]}`}
+      // Capped: a select is as wide as its longest option, and a disabled reason is a sentence.
+      className={`h-9 max-w-40 shrink-0 rounded-lg border-0 pl-3 pr-8 text-sm font-semibold text-white cursor-pointer transition-colors focus:ring-2 focus:ring-offset-1 focus:ring-beveren-400 disabled:cursor-not-allowed disabled:opacity-60 ${SALE_TYPE_COLOUR[value]}`}
     >
       {ORDER.filter((t) => options.includes(t)).map((t) => (
         <option key={t} value={t} disabled={!!disabledReasons?.[t]} className="bg-white text-gray-900 font-normal">

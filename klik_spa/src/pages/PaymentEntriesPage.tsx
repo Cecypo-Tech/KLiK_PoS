@@ -328,12 +328,12 @@ export default function PaymentEntriesPage() {
         <div className="px-4 py-4 sm:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Payment Entries</h1>
+              <h1 className="max-sm:mt-2 text-2xl font-bold text-gray-900 dark:text-white">Payment Entries</h1>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 {invoiceTotal} outstanding invoice{invoiceTotal === 1 ? "" : "s"}
               </p>
             </div>
-            <div className="inline-flex rounded-lg border border-gray-200 bg-gray-100 p-1 dark:border-gray-700 dark:bg-gray-800">
+            <div className="inline-flex max-sm:w-full max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:px-1 max-sm:[&_svg]:hidden whitespace-nowrap rounded-lg border border-gray-200 bg-gray-100 p-1 dark:border-gray-700 dark:bg-gray-800">
               <button
                 type="button"
                 onClick={() => handleTabChange("invoice")}

@@ -70,9 +70,9 @@ export function ItemResults({ results, highlight, query, currencySymbol, showCos
   const money = "w-24 shrink-0 text-right tabular-nums";
   return (
     <div ref={box} className="@container absolute left-2 right-2 z-30 mt-1 max-w-[52rem] rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg">
-      <div className="flex h-6 items-center gap-2 border-b border-gray-100 dark:border-gray-700 px-2 text-[11px] font-medium text-gray-500 dark:text-gray-400">
+      <div className="flex max-md:justify-between h-6 items-center gap-2 border-b border-gray-100 dark:border-gray-700 px-2 text-[11px] font-medium text-gray-500 dark:text-gray-400">
         {showCode ? <span className="@max-[30rem]:hidden w-32 shrink-0">Code</span> : null}
-        <span className="min-w-0 flex-1">Item</span>
+        <span className="min-w-0 flex-1 max-md:hidden">Item</span>
         {showCost ? <span className={money}>Cost</span> : null}
         <span className={money}>Price</span>
         <span className="w-12 shrink-0 text-right">Stock</span>
@@ -89,12 +89,12 @@ export function ItemResults({ results, highlight, query, currencySymbol, showCos
               onMouseDown={(e) => { e.preventDefault(); onPick(r); }}
               // Move, not enter: a list opening under a resting pointer must not move the highlight Enter picks.
               onMouseMove={() => i !== highlight && onHover(i)}
-              className={`flex h-7 items-center gap-2 px-2 cursor-pointer ${i === highlight ? "bg-beveren-50 dark:bg-beveren-900/30" : ""}`}
+              className={`flex h-7 max-md:h-auto max-md:flex-wrap max-md:justify-between max-md:gap-y-0.5 max-md:py-2 items-center gap-2 px-2 cursor-pointer ${i === highlight ? "bg-beveren-50 dark:bg-beveren-900/30" : ""}`}
             >
               {showCode ? (
                 <span className="@max-[30rem]:hidden w-32 shrink-0 truncate text-gray-900 dark:text-white" title={r.item_code || r.id}>{r.item_code || r.id}</span>
               ) : null}
-              <span className="min-w-0 flex-1 truncate text-gray-900 dark:text-white"><Highlight text={r.name} query={query} /></span>
+              <span className="min-w-0 flex-1 max-md:basis-full truncate text-gray-900 dark:text-white"><Highlight text={r.name} query={query} /></span>
               {showCost ? (
                 <span title={cost.title} className={`${money} text-gray-500 dark:text-gray-400`}>{cost.text}</span>
               ) : null}
@@ -272,8 +272,8 @@ const LineGrid = forwardRef<LineGridHandle, LineGridProps>(function LineGrid(pro
   };
 
   const entry = (
-    <tr data-entry-row="" className="border-b border-gray-100 dark:border-gray-800">
-      <td className="relative px-2 py-1" colSpan={(compact ? 5 : 7) + (showCode ? 1 : 0)}>
+    <tr data-entry-row="" className="max-md:block border-b border-gray-100 dark:border-gray-800">
+      <td className="relative max-md:block px-2 py-1" colSpan={(compact ? 5 : 7) + (showCode ? 1 : 0)}>
         <input
           type="text"
           data-row={entryRow}
@@ -289,7 +289,7 @@ const LineGrid = forwardRef<LineGridHandle, LineGridProps>(function LineGrid(pro
           }}
           onBlur={() => setOpen(false)}
           onFocus={() => results.length && query.trim() && setOpen(true)}
-          className="w-full rounded px-1.5 py-1 bg-transparent focus:outline-none focus:ring-2 focus:ring-beveren-500"
+          className="w-full rounded px-1.5 py-1 max-md:h-11 max-md:text-base max-md:border max-md:border-gray-300 dark:max-md:border-gray-600 bg-transparent focus:outline-none focus:ring-2 focus:ring-beveren-500"
         />
         {open ? (
           <ItemResults
@@ -310,8 +310,9 @@ const LineGrid = forwardRef<LineGridHandle, LineGridProps>(function LineGrid(pro
   );
 
   return (
-    <table ref={tableRef} onKeyDown={onKeyDown} className="w-full table-fixed text-sm">
-      <thead>
+    <table ref={tableRef} onKeyDown={onKeyDown} className="w-full table-fixed max-md:block text-sm">
+      {/* On a phone each line is two rows: the name, then its numbers (LineGridRow). */}
+      <thead className="max-md:hidden">
         <tr className="border-b border-gray-200 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400">
           {showCode ? <th className="w-24 xl:w-32 px-2 py-1 text-left font-medium">Code</th> : null}
           <th className="px-2 py-1 text-left font-medium">Item</th>
@@ -325,7 +326,7 @@ const LineGrid = forwardRef<LineGridHandle, LineGridProps>(function LineGrid(pro
           {compact ? null : <th className="w-8" />}
         </tr>
       </thead>
-      <tbody>
+      <tbody className="max-md:block">
         {top ? entry : null}
         {items.map((item, index) => (
           <LineGridRow

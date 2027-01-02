@@ -189,10 +189,10 @@ export default function MenuGrid({ onRefreshStock, onScanBarcode, headerOnly = f
         // Quote mode: the whole bar turns the Quote amber; nothing else needs to say it.
         quoteMode ? "bg-amber-100 dark:bg-amber-900/40 border-amber-300 dark:border-amber-700" : "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700"
       }`}>
-        <div className="flex items-center justify-between gap-3 px-6 py-2">
+        <div className={`flex items-center justify-between gap-3 px-6 py-2 ${headerOnly ? "max-md:flex-wrap max-md:gap-y-2 max-md:px-3" : ""}`}>
           {headerOnly ? (
             // The sale's context, in the order it is set: sale type, customer, warehouse, price list.
-            <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="flex min-w-0 flex-1 max-md:contents items-center gap-2">
             <CartSaleType />
             <CustomerSearchSection
               variant="bar"
