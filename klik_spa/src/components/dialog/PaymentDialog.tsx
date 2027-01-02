@@ -90,8 +90,6 @@ import { openingPaymentAmounts } from "../../utils/paymentDefaults";
 import { exclusiveSubtotal } from "../../utils/taxLabel";
 import { summaryFigures } from "../../utils/summaryFigures";
 import { extractErrorFromException } from "../../utils/errorExtraction";
-import { fetchWhatsAppTemplates, getDefaultWhatsAppTemplate, processTemplate, getDefaultMessageTemplate } from "../../services/whatsappTemplateService";
-import { fetchEmailTemplates, getDefaultEmailTemplate, getDefaultEmailMessageTemplate } from "../../services/emailTemplateService";
 import { getIconAndColor } from "./paymentIcons";
 import PaymentHeader, { AdditionalInfoButton } from "./PaymentHeader";
 import CreditSaleCard from "./CreditSaleCard";
@@ -106,6 +104,7 @@ import TotalsSection from "./TotalsSection";
 import ActionButtons from "./ActionButtons";
 import InvoicePreview from "./InvoicePreview";
 import SharingInterface from "./SharingInterface";
+import { useInvoiceSharing } from "../../hooks/useInvoiceSharing";
 import DeliveryPersonnelCombobox from "./DeliveryPersonnelCombobox";
 import RemarksInput from "./RemarksInput";
 import MpesaOptionsModal from "./MpesaOptionsModal";
@@ -225,8 +224,6 @@ export default function PaymentDialog(props: PaymentDialogProps) {
     isFullPage = false,
     backLabel = "Back",
     showAdditionalInfo = false,
-    initialSharingMode = null,
-    externalInvoiceData = null,
     itemDiscounts = {},
   } = props;
 
@@ -280,24 +277,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
   const [submittedInvoice, setSubmittedInvoice] = useState<any>(null);
   const [invoiceData, setInvoiceData] = useState<any>(null);
   const [isAutoPrinting, setIsAutoPrinting] = useState(false);
-  const [sharingMode, setSharingMode] = useState<string | null>(initialSharingMode);
-  const [sharingData, setSharingData] = useState({
-    email: selectedCustomer?.email || "",
-    phone: selectedCustomer?.phone || "",
-    name: selectedCustomer?.name || "",
-  });
-  const [isSendingEmail, setIsSendingEmail] = useState(false);
-  const [isSendingWhatsapp, setIsSendingWhatsapp] = useState(false);
-  const [whatsappTemplates, setWhatsappTemplates] = useState<any[]>([]);
-  const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
-  const [customMessage, setCustomMessage] = useState("");
-  const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
-  const [isEditingWhatsapp, setIsEditingWhatsapp] = useState(false);
-  const [emailTemplates, setEmailTemplates] = useState<any[]>([]);
-  const [selectedEmailTemplate, setSelectedEmailTemplate] = useState<any>(null);
-  const [emailMessage, setEmailMessage] = useState("");
-  const [isLoadingEmailTemplates, setIsLoadingEmailTemplates] = useState(false);
-  const [isEditingEmail, setIsEditingEmail] = useState(false);
+  const [sharingMode, setSharingMode] = useState<string | null>(null);
   const [showSalespersonModal, setShowSalespersonModal] = useState(false);
   const [selectedDeliveryPersonnel, setSelectedDeliveryPersonnel] = useState<string | null>(null);
   const [remarks, setRemarks] = useState("");
@@ -502,10 +482,6 @@ export default function PaymentDialog(props: PaymentDialogProps) {
     if (invoiceSymbol) return invoiceSymbol;
     const invoiceCurrency = typeof invoiceData?.currency === "string" ? invoiceData.currency.trim() : "";
     if (invoiceCurrency) return getCurrencySymbol(invoiceCurrency);
-    const externalInvoiceSymbol = typeof externalInvoiceData?.currency_symbol === "string" ? externalInvoiceData.currency_symbol.trim() : "";
-    if (externalInvoiceSymbol) return externalInvoiceSymbol;
-    const externalInvoiceCurrency = typeof externalInvoiceData?.currency === "string" ? externalInvoiceData.currency.trim() : "";
-    if (externalInvoiceCurrency) return getCurrencySymbol(externalInvoiceCurrency);
     const companyDefaultCurrency = typeof posDetails?.company?.default_currency === "string" ? posDetails.company.default_currency.trim() : "";
     if (companyDefaultCurrency) return getCurrencySymbol(companyDefaultCurrency);
     const posCurrencySymbol = typeof posDetails?.currency_symbol === "string" ? posDetails.currency_symbol.trim() : "";
@@ -513,7 +489,7 @@ export default function PaymentDialog(props: PaymentDialogProps) {
     const posCurrency = typeof posDetails?.currency === "string" ? posDetails.currency.trim() : "";
     if (posCurrency) return getCurrencySymbol(posCurrency);
     return "$";
-  }, [invoiceData, externalInvoiceData, posDetails]);
+  }, [invoiceData, posDetails]);
 
   const selectedTaxTemplate = useMemo(
     () => salesTaxCharges.find((tax) => tax.id === selectedSalesTaxCharges) || null,
@@ -2395,37 +2371,12 @@ export default function PaymentDialog(props: PaymentDialogProps) {
     });
   };
 
-  const getProcessedMessage = () => {
-    const parameters: Record<string, string> = {
-      customer_name: sharingData.name || "there",
-      invoice_total: formatCurrencyWithSymbol(checkoutGrandTotal, displayCurrencySymbol),
-      invoice_number: invoiceData?.name || "",
-      company_name: "KLiK PoS",
-      date: new Date().toLocaleDateString(),
-    };
-    return processTemplate(customMessage, parameters);
-  };
-
-
-  const fetchCustomerDetails = async (customerId: string, existingEmail: string, existingPhone: string, existingName: string) => {
-    try {
-      const response = await fetch(`/api/method/klik_pos.api.customer.get_customer_info?customer_name=${customerId}`);
-      const data = await response.json();
-      if (data.message) {
-        const customerData = data.message;
-        setSharingData({
-          email: existingEmail || customerData.email_id || "",
-          phone: existingPhone || customerData.mobile_no || "",
-          name: existingName || customerData.customer_name || customerData.name || "",
-        });
-      } else {
-        setSharingData({ email: existingEmail, phone: existingPhone, name: existingName });
-      }
-    } catch (error) {
-      console.error("Error fetching customer details:", error);
-      setSharingData({ email: existingEmail, phone: existingPhone, name: existingName });
-    }
-  };
+  const sharing = useInvoiceSharing({
+    sharingMode,
+    customer: { email: selectedCustomer?.email || "", phone: selectedCustomer?.phone || "", name: selectedCustomer?.name || "" },
+    invoiceName: invoiceData?.name || "",
+    invoiceTotal: formatCurrencyWithSymbol(checkoutGrandTotal, displayCurrencySymbol),
+  });
 
   useEffect(() => {
     if (isOpen && requiresSalespersonPin) {
@@ -2552,90 +2503,6 @@ export default function PaymentDialog(props: PaymentDialogProps) {
       }, 500);
     }
   }, [invoiceSubmitted, invoiceData, print_receipt_on_order_complete, posDetails?.custom_prevent_invoice_reprinting]);
-
-  useEffect(() => {
-    if (externalInvoiceData && sharingMode) {
-      const email = externalInvoiceData.customer_address_doc?.email_id || externalInvoiceData.customer_email || externalInvoiceData.email_id || "";
-      const phone = externalInvoiceData.mobile_no || externalInvoiceData.customer_address_doc?.mobile_no || externalInvoiceData.customer_address_doc?.phone || externalInvoiceData.customer_phone || "";
-      const name = externalInvoiceData.customer_name || externalInvoiceData.customer || "";
-      if ((!email || !phone) && externalInvoiceData.customer) {
-        fetchCustomerDetails(externalInvoiceData.customer, email, phone, name);
-      } else {
-        setSharingData({ email, phone, name });
-      }
-    }
-  }, [externalInvoiceData, sharingMode]);
-  
-
-  useEffect(() => {
-    const loadWhatsAppTemplates = async () => {
-      if (sharingMode === "whatsapp" && whatsappTemplates.length === 0) {
-        setIsLoadingTemplates(true);
-        try {
-          const [templates, defaultTemplateName] = await Promise.all([fetchWhatsAppTemplates(), getDefaultWhatsAppTemplate()]);
-          setWhatsappTemplates(templates);
-          if (defaultTemplateName) {
-            const defaultTemplate = templates.find((t) => t.name === defaultTemplateName);
-            if (defaultTemplate) {
-              setSelectedTemplate(defaultTemplate);
-              setCustomMessage(defaultTemplate.template);
-            }
-          } else {
-            setCustomMessage(getDefaultMessageTemplate());
-          }
-        } catch (error) {
-          console.error("Error loading WhatsApp templates:", error);
-          setCustomMessage(getDefaultMessageTemplate());
-        } finally {
-          setIsLoadingTemplates(false);
-        }
-      }
-    };
-    loadWhatsAppTemplates();
-  }, [sharingMode, whatsappTemplates.length]);
-
-  useEffect(() => {
-    const loadEmailTemplates = async () => {
-      if (sharingMode === "email" && emailTemplates.length === 0) {
-        setIsLoadingEmailTemplates(true);
-        try {
-          const [templates, defaultTemplateName] = await Promise.all([fetchEmailTemplates(), getDefaultEmailTemplate()]);
-          setEmailTemplates(templates);
-          if (defaultTemplateName) {
-            const defaultTemplate = templates.find((t) => t.name === defaultTemplateName);
-            if (defaultTemplate) {
-              setSelectedEmailTemplate(defaultTemplate);
-              setEmailMessage(defaultTemplate.response_html || defaultTemplate.response);
-            }
-          } else {
-            setEmailMessage(getDefaultEmailMessageTemplate());
-          }
-        } catch (error) {
-          console.error("Error loading Email templates:", error);
-          setEmailMessage(getDefaultEmailMessageTemplate());
-        } finally {
-          setIsLoadingEmailTemplates(false);
-        }
-      }
-    };
-    loadEmailTemplates();
-  }, [sharingMode, emailTemplates.length]);
-
-  const handleTemplateChange = (templateName: string) => {
-    const template = whatsappTemplates.find((t) => t.name === templateName);
-    if (template) {
-      setSelectedTemplate(template);
-      setCustomMessage(template.template);
-    }
-  };
-
-  const handleEmailTemplateChange = (templateName: string) => {
-    const template = emailTemplates.find((t) => t.name === templateName);
-    if (template) {
-      setSelectedEmailTemplate(template);
-      setEmailMessage(template.response_html || template.response);
-    }
-  };
 
   const retryMpesaRequest = async () => {
     if (salespersonBlocksMpesa()) return;
@@ -3377,36 +3244,12 @@ export default function PaymentDialog(props: PaymentDialogProps) {
             {invoiceSubmitted && sharingMode ? (
               <SharingInterface
                 sharingMode={sharingMode}
-                sharingData={sharingData}
-                setSharingData={setSharingData}
+                setSharingMode={setSharingMode}
                 invoiceData={invoiceData}
                 calculations={calculations}
                 displayCurrencySymbol={displayCurrencySymbol}
-                whatsappTemplates={whatsappTemplates}
-                selectedTemplate={selectedTemplate}
-                customMessage={customMessage}
-                isLoadingTemplates={isLoadingTemplates}
-                isEditingWhatsapp={isEditingWhatsapp}
-                setIsEditingWhatsapp={setIsEditingWhatsapp}
-                setSelectedTemplate={setSelectedTemplate}
-                setCustomMessage={setCustomMessage}
-                emailTemplates={emailTemplates}
-                selectedEmailTemplate={selectedEmailTemplate}
-                emailMessage={emailMessage}
-                isLoadingEmailTemplates={isLoadingEmailTemplates}
-                isEditingEmail={isEditingEmail}
-                setIsEditingEmail={setIsEditingEmail}
-                setSelectedEmailTemplate={setSelectedEmailTemplate}
-                setEmailMessage={setEmailMessage}
-                isSendingEmail={isSendingEmail}
-                setIsSendingEmail={setIsSendingEmail}
-                isSendingWhatsapp={isSendingWhatsapp}
-                setIsSendingWhatsapp={setIsSendingWhatsapp}
-                setSharingMode={setSharingMode}
                 posDetails={posDetails}
-                getProcessedMessage={getProcessedMessage}
-                handleTemplateChange={handleTemplateChange}
-                handleEmailTemplateChange={handleEmailTemplateChange}
+                {...sharing}
               />
             ) : (
               <>
@@ -3540,7 +3383,6 @@ export default function PaymentDialog(props: PaymentDialogProps) {
               invoiceSubmitted={invoiceSubmitted}
               invoiceData={invoiceData}
               submittedInvoice={submittedInvoice}
-              externalInvoiceData={externalInvoiceData}
               selectedCustomer={selectedCustomer}
               cartItems={cartItems}
               calculations={calculations}

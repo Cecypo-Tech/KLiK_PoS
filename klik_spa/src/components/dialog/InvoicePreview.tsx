@@ -13,7 +13,6 @@ interface InvoicePreviewProps {
   invoiceSubmitted: boolean;
   invoiceData: any;
   submittedInvoice: any;
-  externalInvoiceData: any;
   selectedCustomer: any;
   cartItems: CartItem[];
   calculations: Calculations;
@@ -55,7 +54,6 @@ export default function InvoicePreview({
   invoiceSubmitted,
   invoiceData,
   submittedInvoice,
-  externalInvoiceData,
   selectedCustomer,
   cartItems,
   calculations,
@@ -159,22 +157,22 @@ export default function InvoicePreview({
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-600 dark:text-gray-400">Invoice #:</span>
-                  <span className="font-medium text-gray-900 dark:text-white">{externalInvoiceData?.name || selectedCustomer?.name || "N/A"}</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{selectedCustomer?.name || "N/A"}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600 dark:text-gray-400">Customer:</span>
-                  <span className="font-medium text-gray-900 dark:text-white">{externalInvoiceData?.customer || selectedCustomer?.name || "N/A"}</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{selectedCustomer?.name || "N/A"}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600 dark:text-gray-400">Total:</span>
                   <span className="font-medium text-gray-900 dark:text-white">
-                    {formatCurrencyWithSymbol(externalInvoiceData?.grand_total || calculations.grandTotal, displayCurrencySymbol)}
+                    {formatCurrencyWithSymbol(calculations.grandTotal, displayCurrencySymbol)}
                   </span>
                 </div>
               </div>
             </div>
             <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg overflow-hidden">
-              <DisplayPrintPreview invoice={externalInvoiceData || submittedInvoice || {}} />
+              <DisplayPrintPreview invoice={submittedInvoice || {}} />
             </div>
           </div>
         )}

@@ -340,6 +340,28 @@ export default function CustomerDetailsPage() {
     </>
   );
 
+  // Both layouts need this: without it, Submit on a phone opened nothing.
+  const draftPaymentDialog = showDraftPaymentDialog && (
+    <PaymentDialog
+      isOpen={showDraftPaymentDialog}
+      backLabel="Back to list"
+      onClose={(paymentCompleted) => {
+        setShowDraftPaymentDialog(false);
+        if (paymentCompleted) window.location.reload();
+      }}
+      cartItems={useCartStore.getState().cartItems}
+      appliedCoupons={[]}
+      selectedCustomer={useCartStore.getState().selectedCustomer}
+      onCompletePayment={() => {
+        setShowDraftPaymentDialog(false);
+        window.location.reload();
+      }}
+      onHoldOrder={() => setShowDraftPaymentDialog(false)}
+      isMobile={isMobile}
+      isFullPage={false}
+    />
+  );
+
   // Mobile layout: full-width content with persistent bottom navigation
   if (isMobile) {
     return (
@@ -706,6 +728,8 @@ export default function CustomerDetailsPage() {
           onGoToCart={handleGoToCart}
           onSubmitDirect={handleSubmitDirect}
         />
+
+        {draftPaymentDialog}
       </div>
     );
   }
@@ -1131,26 +1155,7 @@ export default function CustomerDetailsPage() {
           onSubmitDirect={handleSubmitDirect}
         />
 
-        {showDraftPaymentDialog && (
-          <PaymentDialog
-            isOpen={showDraftPaymentDialog}
-            backLabel="Back to list"
-            onClose={(paymentCompleted) => {
-              setShowDraftPaymentDialog(false);
-              if (paymentCompleted) window.location.reload();
-            }}
-            cartItems={useCartStore.getState().cartItems}
-            appliedCoupons={[]}
-            selectedCustomer={useCartStore.getState().selectedCustomer}
-            onCompletePayment={() => {
-              setShowDraftPaymentDialog(false);
-              window.location.reload();
-            }}
-            onHoldOrder={() => setShowDraftPaymentDialog(false)}
-            isMobile={false}
-            isFullPage={false}
-          />
-        )}
+        {draftPaymentDialog}
       </div>
     </div>
   );

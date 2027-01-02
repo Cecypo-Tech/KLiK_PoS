@@ -1481,6 +1481,104 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
     }
   };
 
+  // Both layouts need these: without them, Submit and Return on a phone opened nothing.
+  const dialogs = (
+    <>
+      {/* Single Invoice Return Modal */}
+      <SingleInvoiceReturn
+        invoice={selectedInvoiceForReturn}
+        isOpen={showSingleReturn}
+        onClose={() => setShowSingleReturn(false)}
+        onSuccess={handleSingleReturnSuccess}
+      />
+      <SalespersonAuthModal
+        isOpen={showSalespersonAuthModal}
+        onClose={() => {
+          setShowSalespersonAuthModal(false);
+          pendingSalespersonActionRef.current = null;
+        }}
+        onAuthenticated={handleSalespersonAuthenticated}
+        allowDismiss
+        title="Verify salesperson"
+        description="Verify the salesperson before continuing this invoice action."
+      />
+
+      <ChoiceDialog
+        isOpen={mergeAsk?.step === "how"}
+        onClose={() => setMergeAsk(null)}
+        title={`Open ${mergeAsk?.id ?? ""}`}
+        message={`The cart already has ${cartItems.length} line${cartItems.length === 1 ? "" : "s"}. Replace them with ${mergeAsk?.id ?? "this order"}, or merge its lines into the cart?`}
+        choices={[
+          {
+            label: "Replace",
+            onChoose: () => {
+              const id = mergeAsk!.id;
+              setMergeAsk(null);
+              openInCart(id, true).catch((e) => toast.error(e?.message || "Failed to add items to cart"));
+            },
+          },
+          {
+            label: "Merge",
+            primary: true,
+            disabledReason: mergeAsk ? mergeRefusal(mergeAsk.id, mergeAsk.data) : null,
+            onChoose: () => {
+              if (!mergeAsk) return;
+              if (canCombine(cartItems, heldItemsToCart(mergeAsk.data.items))) setMergeAsk({ ...mergeAsk, step: "combine" });
+              else finishMerge(false);
+            },
+          },
+        ]}
+      />
+
+      <ChoiceDialog
+        isOpen={mergeAsk?.step === "combine"}
+        onClose={() => setMergeAsk(null)}
+        title="Same items in both"
+        message={`Some items in ${mergeAsk?.id ?? "this order"} are already in the cart. Keep them as separate lines, or add their quantities to the cart's lines (at the cart's prices)?`}
+        choices={[
+          { label: "Keep separate lines", onChoose: () => finishMerge(false) },
+          { label: "Combine quantities", primary: true, onChoose: () => finishMerge(true) },
+        ]}
+      />
+
+      <ConfirmDialog
+        isOpen={!!withdrawTarget}
+        onClose={() => setWithdrawTarget(null)}
+        onConfirm={() => void handleWithdrawApproval()}
+        title="Withdraw price approval"
+        message={`Withdraw the price approval on held order ${withdrawTarget}? It will need approval again before it can be checked out.`}
+        confirmText={isWithdrawingApproval ? "Withdrawing..." : "Withdraw"}
+        cancelText="Cancel"
+        confirmButtonClass="bg-red-600 hover:bg-red-700 text-white"
+      />
+
+      {showDraftPaymentDialog && (
+        <PaymentDialog
+          isOpen={showDraftPaymentDialog}
+          backLabel="Back to list"
+          onClose={(paymentCompleted) => {
+            setShowDraftPaymentDialog(false);
+            if (paymentCompleted) {
+              refetch();
+              void refetchHeldOrders();
+            }
+          }}
+          cartItems={cartItems}
+          appliedCoupons={[]}
+          selectedCustomer={cartCustomer}
+          onCompletePayment={() => {
+            setShowDraftPaymentDialog(false);
+            refetch();
+            void refetchHeldOrders();
+          }}
+          onHoldOrder={() => setShowDraftPaymentDialog(false)}
+          isMobile={isMobile}
+          isFullPage={false}
+        />
+      )}
+    </>
+  );
+
   // Mobile layout: full-width content and persistent bottom navigation
   if (isMobile) {
     return (
@@ -1639,6 +1737,8 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
           customers={customers}
         />
 
+
+        {dialogs}
 
         {/* Bottom Navigation */}
         <BottomNavigation />
@@ -1806,98 +1906,7 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
         />
 
 
-        {/* Single Invoice Return Modal */}
-        <SingleInvoiceReturn
-          invoice={selectedInvoiceForReturn}
-          isOpen={showSingleReturn}
-          onClose={() => setShowSingleReturn(false)}
-          onSuccess={handleSingleReturnSuccess}
-        />
-        <SalespersonAuthModal
-          isOpen={showSalespersonAuthModal}
-          onClose={() => {
-            setShowSalespersonAuthModal(false);
-            pendingSalespersonActionRef.current = null;
-          }}
-          onAuthenticated={handleSalespersonAuthenticated}
-          allowDismiss
-          title="Verify salesperson"
-          description="Verify the salesperson before continuing this invoice action."
-        />
-
-        <ChoiceDialog
-          isOpen={mergeAsk?.step === "how"}
-          onClose={() => setMergeAsk(null)}
-          title={`Open ${mergeAsk?.id ?? ""}`}
-          message={`The cart already has ${cartItems.length} line${cartItems.length === 1 ? "" : "s"}. Replace them with ${mergeAsk?.id ?? "this order"}, or merge its lines into the cart?`}
-          choices={[
-            {
-              label: "Replace",
-              onChoose: () => {
-                const id = mergeAsk!.id;
-                setMergeAsk(null);
-                openInCart(id, true).catch((e) => toast.error(e?.message || "Failed to add items to cart"));
-              },
-            },
-            {
-              label: "Merge",
-              primary: true,
-              disabledReason: mergeAsk ? mergeRefusal(mergeAsk.id, mergeAsk.data) : null,
-              onChoose: () => {
-                if (!mergeAsk) return;
-                if (canCombine(cartItems, heldItemsToCart(mergeAsk.data.items))) setMergeAsk({ ...mergeAsk, step: "combine" });
-                else finishMerge(false);
-              },
-            },
-          ]}
-        />
-
-        <ChoiceDialog
-          isOpen={mergeAsk?.step === "combine"}
-          onClose={() => setMergeAsk(null)}
-          title="Same items in both"
-          message={`Some items in ${mergeAsk?.id ?? "this order"} are already in the cart. Keep them as separate lines, or add their quantities to the cart's lines (at the cart's prices)?`}
-          choices={[
-            { label: "Keep separate lines", onChoose: () => finishMerge(false) },
-            { label: "Combine quantities", primary: true, onChoose: () => finishMerge(true) },
-          ]}
-        />
-
-        <ConfirmDialog
-          isOpen={!!withdrawTarget}
-          onClose={() => setWithdrawTarget(null)}
-          onConfirm={() => void handleWithdrawApproval()}
-          title="Withdraw price approval"
-          message={`Withdraw the price approval on held order ${withdrawTarget}? It will need approval again before it can be checked out.`}
-          confirmText={isWithdrawingApproval ? "Withdrawing..." : "Withdraw"}
-          cancelText="Cancel"
-          confirmButtonClass="bg-red-600 hover:bg-red-700 text-white"
-        />
-
-        {showDraftPaymentDialog && (
-          <PaymentDialog
-            isOpen={showDraftPaymentDialog}
-            backLabel="Back to list"
-            onClose={(paymentCompleted) => {
-              setShowDraftPaymentDialog(false);
-              if (paymentCompleted) {
-                refetch();
-                void refetchHeldOrders();
-              }
-            }}
-            cartItems={cartItems}
-            appliedCoupons={[]}
-            selectedCustomer={cartCustomer}
-            onCompletePayment={() => {
-              setShowDraftPaymentDialog(false);
-              refetch();
-              void refetchHeldOrders();
-            }}
-            onHoldOrder={() => setShowDraftPaymentDialog(false)}
-            isMobile={false}
-            isFullPage={false}
-          />
-        )}
+        {dialogs}
       </div>
     </div>
   );

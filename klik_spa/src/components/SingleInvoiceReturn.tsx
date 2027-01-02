@@ -321,7 +321,7 @@ export default function SingleInvoiceReturn({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[60] p-4">
       <div className="bg-white dark:bg-gray-800 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-6 py-4 bg-beveren-100 dark:bg-orange-900/20 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
@@ -349,7 +349,7 @@ export default function SingleInvoiceReturn({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {voucher ? (
             <div className="flex flex-col items-center text-center py-6">
               <CheckCircle className="w-14 h-14 text-green-500 mb-3" />
@@ -400,36 +400,36 @@ export default function SingleInvoiceReturn({
               {/* Items Table */}
               <div className="bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full">
+                  <table className="stack-rows w-full">
                     <thead className="bg-gray-100 dark:bg-gray-600">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                           Item
                         </th>
-                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400">
                           Sold Qty
                         </th>
-                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400">
                           Returned
                         </th>
-                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400">
                           Available
                         </th>
-                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400">
                           Return Qty
                         </th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400">
                           Unit Price ({currency})
                         </th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400">
                           Return Amount ({currency})
                         </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 dark:divide-gray-600">
                       {returnItems.map((item) => (
-                        <tr key={item.item_code} className="hover:bg-gray-50 dark:hover:bg-gray-600">
-                          <td className="px-4 py-4">
+                        <tr key={item.item_code} className="max-md:grid-cols-3! hover:bg-gray-50 dark:hover:bg-gray-600">
+                          <td className="stack-full px-4 py-4">
                             <div className="flex items-center space-x-3">
                               <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
                                 <Package className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -444,15 +444,15 @@ export default function SingleInvoiceReturn({
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-4 text-center text-sm text-gray-900 dark:text-white">
+                          <td data-label="Sold" className="px-4 py-4 text-center text-sm text-gray-900 dark:text-white">
                             {item.qty}
                           </td>
-                          <td className="px-4 py-4 text-center">
+                          <td data-label="Returned" className="px-4 py-4 text-center">
                             <span className="text-sm text-red-600 dark:text-red-400">
                               {item.returned_qty}
                             </span>
                           </td>
-                          <td className="px-4 py-4 text-center">
+                          <td data-label="Available" className="px-4 py-4 text-center">
                             <span className={`text-sm font-medium ${
                               item.available_qty > 0
                                 ? 'text-green-600 dark:text-green-400'
@@ -461,15 +461,15 @@ export default function SingleInvoiceReturn({
                               {item.available_qty}
                             </span>
                           </td>
-                          <td className="px-4 py-4">
-                            <div className="flex items-center justify-center space-x-2">
+                          <td data-label="Return qty" className="max-md:col-span-2 px-4 py-4">
+                            <div className="flex items-center justify-center max-md:justify-start space-x-2">
                               <button
                                 onClick={() => handleReturnQtyChange(
                                   item.item_code,
                                   Math.round(((item.return_qty || 0) - 1) * 100) / 100  // Round to 2 decimal places
                                 )}
                                 disabled={!item.return_qty || item.return_qty <= 0}
-                                className="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-600 rounded"
+                                className="p-1 max-md:p-3.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-600 rounded"
                               >
                                 <Minus className="w-4 h-4" />
                               </button>
@@ -482,7 +482,7 @@ export default function SingleInvoiceReturn({
                                   item.item_code,
                                   Math.round((parseFloat(e.target.value) || 0) * 100) / 100  // Round to 2 decimal places
                                 )}
-                                className={`w-16 px-2 py-1 text-center border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm ${NO_NATIVE_SPINNER}`}
+                                className={`w-16 px-2 py-1 max-md:h-11 text-center border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm ${NO_NATIVE_SPINNER}`}
                                 disabled={item.available_qty === 0}
                               />
                               <button
@@ -491,16 +491,16 @@ export default function SingleInvoiceReturn({
                                   Math.round(((item.return_qty || 0) + 1) * 100) / 100  // Round to 2 decimal places
                                 )}
                                 disabled={item.available_qty === 0 || (item.return_qty || 0) >= item.available_qty}
-                                className="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-600 rounded"
+                                className="p-1 max-md:p-3.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-600 rounded"
                               >
                                 <Plus className="w-4 h-4" />
                               </button>
                             </div>
                           </td>
-                          <td className="px-4 py-4 text-right text-sm text-gray-900 dark:text-white">
+                          <td data-label="Price" className="max-md:order-last max-md:col-span-3 px-4 py-4 text-right text-sm text-gray-900 dark:text-white">
                             {formatAmount(item.rate)}
                           </td>
-                          <td className="px-4 py-4 text-right text-sm font-medium text-gray-900 dark:text-white">
+                          <td data-label="Amount" className="max-md:text-right! px-4 py-4 text-right text-sm font-medium text-gray-900 dark:text-white">
                             {formatAmount((item.return_qty || 0) * item.rate)}
                           </td>
                         </tr>
@@ -508,8 +508,8 @@ export default function SingleInvoiceReturn({
                       {fixedCharges.map((charge) => {
                         const returned = fixedChargeReturned(charge, returnBasis);
                         return (
-                          <tr key={`fee:${charge.account_head}`} className="hover:bg-gray-50 dark:hover:bg-gray-600">
-                            <td className="px-4 py-4">
+                          <tr key={`fee:${charge.account_head}`} className="max-md:grid-cols-3! hover:bg-gray-50 dark:hover:bg-gray-600">
+                            <td className="stack-full px-4 py-4">
                               <div className="flex items-center space-x-3">
                                 <div className="p-2 bg-amber-100 dark:bg-amber-900/20 rounded-lg">
                                   <Truck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -524,31 +524,31 @@ export default function SingleInvoiceReturn({
                                 </div>
                               </div>
                             </td>
-                            <td className="px-4 py-4 text-center text-sm text-gray-900 dark:text-white">1</td>
-                            <td className="px-4 py-4 text-center">
+                            <td data-label="Sold" className="px-4 py-4 text-center text-sm text-gray-900 dark:text-white">1</td>
+                            <td data-label="Returned" className="px-4 py-4 text-center">
                               <span className="text-sm text-red-600 dark:text-red-400">{charge.reversed_by ? 1 : 0}</span>
                             </td>
-                            <td className="px-4 py-4 text-center">
+                            <td data-label="Available" className="px-4 py-4 text-center">
                               <span className={`text-sm font-medium ${charge.reversed_by ? 'text-gray-500 dark:text-gray-400' : 'text-green-600 dark:text-green-400'}`}>
                                 {charge.reversed_by ? 0 : 1}
                               </span>
                             </td>
-                            <td className="px-4 py-4">
-                              <div className="flex items-center justify-center">
+                            <td data-label="Return qty" className="max-md:col-span-2 px-4 py-4">
+                              <div className="flex items-center justify-center max-md:justify-start">
                                 <input
                                   type="checkbox"
                                   aria-label={`Return ${charge.description}`}
                                   checked={returned}
                                   disabled={!!charge.reversed_by}
                                   onChange={(e) => handleFixedChargeToggle(charge.account_head, e.target.checked)}
-                                  className="w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                                  className="w-4 h-4 max-md:w-6 max-md:h-6 text-orange-600 border-gray-300 rounded focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
                                 />
                               </div>
                             </td>
-                            <td className="px-4 py-4 text-right text-sm text-gray-900 dark:text-white">
+                            <td data-label="Price" className="max-md:order-last max-md:col-span-3 px-4 py-4 text-right text-sm text-gray-900 dark:text-white">
                               {formatAmount(charge.amount)}
                             </td>
-                            <td className="px-4 py-4 text-right text-sm font-medium text-gray-900 dark:text-white">
+                            <td data-label="Amount" className="max-md:text-right! px-4 py-4 text-right text-sm font-medium text-gray-900 dark:text-white">
                               {formatAmount(returned ? charge.amount : 0)}
                             </td>
                           </tr>
@@ -688,7 +688,7 @@ export default function SingleInvoiceReturn({
             )}
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between max-md:flex-col max-md:items-stretch max-md:gap-3">
               <div className="text-sm text-gray-600 dark:text-gray-400">
                 <div className="flex items-center space-x-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
@@ -710,7 +710,7 @@ export default function SingleInvoiceReturn({
                 <button
                   onClick={handleSubmitReturn}
                   disabled={!hasItemsToReturn || isLoading || loadingReturnData}
-                  className={`px-6 py-3 rounded-lg font-semibold text-base transition-colors shadow-lg ${
+                  className={`max-md:flex-1 px-3 sm:px-6 py-3 rounded-lg font-semibold text-base transition-colors shadow-lg ${
                     hasItemsToReturn && !isLoading && !loadingReturnData
                       ? 'bg-orange-600 text-white hover:bg-orange-700 hover:shadow-xl'
                       : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'

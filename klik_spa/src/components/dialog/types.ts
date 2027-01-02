@@ -16,8 +16,6 @@ export interface PaymentDialogProps {
   /** A checkout of the POS cart: offers the cart customer's Additional Info. Off when paying
    * an existing invoice, whose details are not the cart's. */
   showAdditionalInfo?: boolean;
-  initialSharingMode?: string | null;
-  externalInvoiceData?: any;
   itemDiscounts?: any;
   totalItemDiscount?: number;
 }
