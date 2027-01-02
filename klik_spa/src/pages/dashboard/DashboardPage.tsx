@@ -1,3 +1,4 @@
+import { PAGE_HEADER, PAGE_TITLE } from "../../utils/pageStyles";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
@@ -81,13 +82,13 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-24 dark:bg-gray-900 lg:ml-20 lg:pb-6">
-      <header className="border-b border-gray-200 bg-beveren-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-800 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">Sales Dashboard</h1>
+      <header className={PAGE_HEADER}>
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-16">
+          <h1 className={PAGE_TITLE}>Sales Dashboard</h1>
           <button
             type="button"
             onClick={refresh}
-            className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-white dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+            className="flex h-9 items-center gap-2 rounded-lg border border-gray-300 px-3 text-sm text-gray-700 hover:bg-white dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -95,7 +96,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-4 px-4 py-4 sm:px-6">
+      <main className="mx-auto max-w-6xl space-y-4 px-4 pb-4 pt-4 sm:px-6">
         <ScopeBar
           request={request}
           availableProfiles={summary?.scope.available_profiles || []}

@@ -1,3 +1,4 @@
+import { getStatusBadge } from "../utils/statusBadge";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
@@ -17,7 +18,6 @@ import {
   DollarSign,
   Package,
   FileText,
-  CheckCircle,
   AlertTriangle,
   RotateCcw,
   FileMinus,
@@ -168,25 +168,6 @@ export default function InvoiceViewPage() {
   };
 
 
-// @ts-expect-error just ignore
-  const getStatusBadge = (status) => {
-    const baseClasses = "px-3 py-1 rounded-full text-sm font-medium flex items-center space-x-1";
-    switch (status) {
-      case "Completed":
-      case "Paid":
-        return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400`;
-      case "Pending":
-      case "Unpaid":
-        return `${baseClasses} bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400`;
-      case "Cancelled":
-        return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-      case "Refunded":
-        return `${baseClasses} bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400`;
-      default:
-        return baseClasses;
-    }
-  };
-
 
 
   // const handleReturn = async(invoiceName: string) => {
@@ -311,9 +292,9 @@ export default function InvoiceViewPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
-        <div className="flex-1 flex items-center justify-center ml-20">
+        <div className="flex-1 flex items-center justify-center lg:ml-20">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-beveren-600 mx-auto mb-4"></div>
             <p className="text-gray-600 dark:text-gray-400">Loading invoice...</p>
           </div>
         </div>
@@ -325,13 +306,13 @@ export default function InvoiceViewPage() {
   if (error) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
-        <div className="flex-1 flex items-center justify-center ml-20">
+        <div className="flex-1 flex items-center justify-center lg:ml-20">
           <div className="text-center">
             <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
             <p className="text-red-600 dark:text-red-400">Error loading invoice: {error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              className="mt-4 px-4 py-2 bg-beveren-600 text-white rounded-lg hover:bg-beveren-700"
             >
               Retry
             </button>
@@ -345,7 +326,7 @@ export default function InvoiceViewPage() {
   if (!invoice) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
-        <div className="flex-1 flex items-center justify-center ml-20">
+        <div className="flex-1 flex items-center justify-center lg:ml-20">
           <div className="text-center">
             <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
             <p className="text-gray-600 dark:text-gray-400">Invoice not found</p>
@@ -436,8 +417,7 @@ export default function InvoiceViewPage() {
                   <ReturnLinks invoice={invoice} />
                 </div>
                 <div className={getStatusBadge(invoice.status)}>
-                  <CheckCircle size={16} />
-                  <span>{invoice.status}</span>
+                  {invoice.status}
                 </div>
               </div>
 

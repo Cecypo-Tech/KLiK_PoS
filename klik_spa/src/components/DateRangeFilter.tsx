@@ -1,7 +1,5 @@
 import { localDay } from "../utils/dateRange";
-
-const FIELD =
-  "border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 text-gray-900 dark:text-white";
+import { CONTROL_HEIGHT, FIELD } from "../utils/pageStyles";
 
 /**
  * A From and a To date ("yyyy-mm-dd", empty = unbounded) with Today and Yesterday quick picks.
@@ -12,17 +10,14 @@ export function DateRangeFilter({
   from,
   to,
   onChange,
-  size = "py-1.5 text-sm",
   className = "",
 }: {
   from: string;
   to: string;
   onChange: (from: string, to: string) => void;
-  /** Padding and text size, to match the neighbouring filters. */
-  size?: string;
   className?: string;
 }) {
-  const input = `min-w-[8.5rem] flex-1 sm:min-w-0 sm:flex-none sm:w-36 px-2 ${size} ${FIELD} bg-white dark:bg-gray-700 dark:[color-scheme:dark]`;
+  const input = `min-w-[8.5rem] flex-1 sm:min-w-0 sm:flex-none sm:w-36 px-2 ${FIELD} max-lg:text-sm dark:[color-scheme:dark]`;
   return (
     <div className={`flex flex-wrap items-center gap-2 max-sm:w-full ${className}`}>
       <input
@@ -55,7 +50,7 @@ export function DateRangeFilter({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(day, day)}
-            className={`px-3 ${size} rounded-lg border whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-beveren-500 ${
+            className={`px-3 ${CONTROL_HEIGHT} text-sm rounded-lg border whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-beveren-500 ${
               active
                 ? "bg-beveren-600 border-beveren-600 text-white"
                 : "border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-600"

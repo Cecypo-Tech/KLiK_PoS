@@ -1,3 +1,4 @@
+import { getStatusBadge } from "../../utils/statusBadge";
 import { Fragment, useState } from "react";
 import { Banknote, ChevronDown, ChevronRight, FileText, Loader2 } from "lucide-react";
 import type { CustomerReceivable, ReceivableInvoice } from "../../services/paymentEntry";
@@ -16,22 +17,6 @@ interface CustomerReceivablesTableProps {
   degraded?: boolean;
   degradedReason?: string | null;
 }
-
-const statusBadge = (status?: string | null) => {
-  const base = "px-2 py-1 rounded-full text-xs font-medium";
-  switch ((status || "").toLowerCase()) {
-    case "paid":
-      return `${base} bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400`;
-    case "unpaid":
-      return `${base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400`;
-    case "partly paid":
-      return `${base} bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400`;
-    case "overdue":
-      return `${base} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-    default:
-      return `${base} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`;
-  }
-};
 
 const dash = (value: number, currency: string) =>
   value ? formatCurrencyWithSymbol(value, currency) : "—";
@@ -60,7 +45,7 @@ export default function CustomerReceivablesTable({
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-10 text-center text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+      <div className="rounded-xl border border-gray-200 bg-white p-10 text-center text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
         <span className="inline-flex items-center gap-2">
           <Loader2 size={18} className="animate-spin" />
           Loading customer balances...
@@ -79,7 +64,7 @@ export default function CustomerReceivablesTable({
 
   if (receivables.length === 0) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-10 text-center text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+      <div className="rounded-xl border border-gray-200 bg-white p-10 text-center text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
         No customers with an outstanding balance.
       </div>
     );
@@ -95,7 +80,7 @@ export default function CustomerReceivablesTable({
         <div className="overflow-x-auto">
           <table className="stack-rows min-w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <tr className="text-left text-xs text-gray-500 dark:text-gray-400 [&>th]:font-medium">
                 <th className="px-3 py-2">Invoice</th>
                 <th className="px-3 py-2">Date</th>
                 <th className="px-3 py-2 text-right">Grand Total</th>
@@ -132,7 +117,7 @@ export default function CustomerReceivablesTable({
                     {invoice.days_overdue || "—"}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
-                    <span className={statusBadge(invoice.status)}>{invoice.status || "—"}</span>
+                    <span className={getStatusBadge(invoice.status)}>{invoice.status || "—"}</span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-right">
                     <button
@@ -172,11 +157,11 @@ export default function CustomerReceivablesTable({
       )}
 
       {/* Desktop */}
-      <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block dark:border-gray-700 dark:bg-gray-800">
+      <div className="hidden overflow-hidden rounded-xl border border-gray-200 bg-white md:block dark:border-gray-700 dark:bg-gray-800">
         <div className="overflow-x-auto">
           <table className="min-w-full">
             <thead className="bg-gray-50 dark:bg-gray-700">
-              <tr className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <tr className="text-xs text-gray-500 dark:text-gray-400 [&>th]:whitespace-nowrap [&>th]:font-medium">
                 <th className="px-4 py-3 text-left">Customer</th>
                 <th className="px-4 py-3 text-right">Outstanding</th>
                 <th className="px-4 py-3 text-right">Current</th>
@@ -280,7 +265,7 @@ export default function CustomerReceivablesTable({
           return (
             <div
               key={receivable.customer}
-              className="overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
+              className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
             >
               <button
                 type="button"

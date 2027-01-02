@@ -156,7 +156,7 @@ function Kpi({ label, value }: { label: string; value: string }) {
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+      <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400">
         {title}
       </h3>
       {children}

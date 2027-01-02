@@ -41,7 +41,7 @@ export default function MoneyStrip({ rows, formatMoney, onNavigate }: Props) {
                   <button
                     type="button"
                     onClick={() => onNavigate(href)}
-                    className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-300"
+                    className="mt-1 inline-flex items-center gap-1 rounded-xl text-left bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-300"
                   >
                     {row.unmatched} unmatched · {formatMoney(row.unmatched_amount || 0)}
                     <ArrowRight className="h-3 w-3" />

@@ -1,3 +1,5 @@
+import { CONTROL_HEIGHT, FIELD, FILTER_CARD, PAGE_HEADER, PAGE_TITLE } from "../utils/pageStyles";
+import { getStatusBadge } from "../utils/statusBadge";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRightLeft, Banknote, CreditCard, FileText, Loader2, Search, User } from "lucide-react";
 import { toast } from "react-toastify";
@@ -24,30 +26,6 @@ import { formatDateTime, toSortableTimestamp } from "../utils/time";
 import { useTableSort } from "../hooks/useTableSort";
 import SortableHeaderButton from "../components/SortableHeaderButton";
 import { usePOSProfileStore } from "../stores/posProfileStore";
-
-const getStatusBadge = (status: string) => {
-  const baseClasses = "px-2 py-1 rounded-full text-xs font-medium";
-  const normalized = status?.toLowerCase() || "";
-
-  switch (normalized) {
-    case "paid":
-      return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400`;
-    case "unpaid":
-      return `${baseClasses} bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400`;
-    case "partly paid":
-      return `${baseClasses} bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400`;
-    case "overdue":
-      return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-    case "draft":
-      return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`;
-    case "return":
-      return `${baseClasses} bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400`;
-    case "cancelled":
-      return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-    default:
-      return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`;
-  }
-};
 
 type PaymentTab = "invoice" | "customer" | "reconciliation";
 const PAYMENT_ENTRIES_TAB_CACHE_KEY = "klik_pos_payment_entries_active_tab";
@@ -324,20 +302,20 @@ export default function PaymentEntriesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20 dark:bg-gray-900 lg:ml-20 lg:pb-2">
-      <div className="sticky top-0 z-40 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
-        <div className="px-4 py-4 sm:px-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className={`sticky top-0 z-40 ${PAGE_HEADER}`}>
+        <div className="px-4 py-3 sm:px-6 lg:py-0">
+          <div className="flex flex-col gap-3 lg:h-16 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="max-sm:mt-2 text-2xl font-bold text-gray-900 dark:text-white">Payment Entries</h1>
+              <h1 className={PAGE_TITLE}>Payment Entries</h1>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 {invoiceTotal} outstanding invoice{invoiceTotal === 1 ? "" : "s"}
               </p>
             </div>
-            <div className="inline-flex max-sm:w-full max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:px-1 max-sm:[&_svg]:hidden whitespace-nowrap rounded-lg border border-gray-200 bg-gray-100 p-1 dark:border-gray-700 dark:bg-gray-800">
+            <div className={`${CONTROL_HEIGHT} inline-flex max-sm:w-full max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:px-1 max-sm:[&_svg]:hidden whitespace-nowrap rounded-lg border border-gray-200 bg-gray-100 p-0.5 dark:border-gray-700 dark:bg-gray-800`}>
               <button
                 type="button"
                 onClick={() => handleTabChange("invoice")}
-                className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium ${
+                className={`flex h-full items-center gap-2 rounded-md px-3 text-sm font-medium ${
                   activeTab === "invoice"
                     ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-900 dark:text-beveren-300"
                     : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
@@ -349,7 +327,7 @@ export default function PaymentEntriesPage() {
               <button
                 type="button"
                 onClick={() => handleTabChange("customer")}
-                className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium ${
+                className={`flex h-full items-center gap-2 rounded-md px-3 text-sm font-medium ${
                   activeTab === "customer"
                     ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-900 dark:text-beveren-300"
                     : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
@@ -361,7 +339,7 @@ export default function PaymentEntriesPage() {
               <button
                 type="button"
                 onClick={() => handleTabChange("reconciliation")}
-                className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium ${
+                className={`flex h-full items-center gap-2 rounded-md px-3 text-sm font-medium ${
                   activeTab === "reconciliation"
                     ? "bg-white text-beveren-700 shadow-sm dark:bg-gray-900 dark:text-beveren-300"
                     : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
@@ -375,24 +353,24 @@ export default function PaymentEntriesPage() {
         </div>
       </div>
 
-      <main className="px-4 py-4 sm:px-6">
+      <main className="px-4 pb-4 pt-4 sm:px-6">
         {activeTab === "invoice" ? (
           <section className="space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="relative sm:min-w-[16rem] sm:max-w-xl sm:flex-1">
+            <div className={`${FILTER_CARD} flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center`}>
+            <div className="relative sm:min-w-[16rem] sm:flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input
                 type="text"
                 value={invoiceSearch}
                 onChange={(event) => setInvoiceSearch(event.target.value)}
                 placeholder="Search invoice, customer, date, status, amount..."
-                className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-beveren-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                className={`w-full pl-10 pr-3 ${FIELD}`}
               />
             </div>
               <DateRangeFilter
                 from={invoiceFromDate}
                 to={invoiceToDate}
-                size="py-2 text-sm"
+                className="sm:order-last"
                 onChange={(from, to) => {
                   setInvoiceFromDate(from);
                   setInvoiceToDate(to);
@@ -402,7 +380,7 @@ export default function PaymentEntriesPage() {
                 aria-label="Status"
                 value={invoiceStatus}
                 onChange={(event) => setInvoiceStatus(event.target.value)}
-                className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-beveren-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                className={`px-3 ${FIELD}`}
               >
                 <option value="">All Statuses</option>
                 {invoiceStatuses.map((st) => (
@@ -411,29 +389,29 @@ export default function PaymentEntriesPage() {
               </select>
             </div>
 
-            <div className="overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
               <div className="overflow-x-auto">
                 <table className="stack-rows min-w-full">
                   <thead className="bg-gray-50 dark:bg-gray-700">
                     <tr>
-                      <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         <SortableHeaderButton label="Invoice" sortKey="name" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                       </th>
-                      <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         <SortableHeaderButton label="Customer" sortKey="customer" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                       </th>
-                      <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                      <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
                         <SortableHeaderButton label="Date" sortKey="date" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                       </th>
-                      <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="stack-sort px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         <SortableHeaderButton label="Status" sortKey="status" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                       </th>
-                      <th className="stack-sort px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="stack-sort px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400">
                         <span className="inline-flex w-full justify-end">
                           <SortableHeaderButton label="Outstanding" sortKey="outstanding" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                         </span>
                       </th>
-                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400">
                         Action
                       </th>
                     </tr>
@@ -505,7 +483,7 @@ export default function PaymentEntriesPage() {
                 value={customerSearch}
                 onChange={(event) => setCustomerSearch(event.target.value)}
                 placeholder="Search customer or invoice"
-                className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-beveren-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                className={`w-full pl-10 pr-3 ${FIELD}`}
               />
             </div>
 
@@ -545,7 +523,7 @@ export default function PaymentEntriesPage() {
                 value={reconcileSearch}
                 onChange={(event) => setReconcileSearch(event.target.value)}
                 placeholder="Search customer, invoice, or payment entry"
-                className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-beveren-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                className={`w-full pl-10 pr-3 ${FIELD}`}
               />
             </div>
 
@@ -556,7 +534,7 @@ export default function PaymentEntriesPage() {
             )}
 
             <div className="grid gap-3 xl:grid-cols-2">
-              <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+              <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
                 <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
                   <h2 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white">
                     <CreditCard size={18} />
@@ -610,7 +588,7 @@ export default function PaymentEntriesPage() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+              <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
                 <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
                   <h2 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white">
                     <FileText size={18} />
@@ -666,10 +644,10 @@ export default function PaymentEntriesPage() {
               </div>
             </div>
 
-            <div className="sticky bottom-20 rounded-lg border border-gray-200 bg-white p-3 shadow-lg dark:border-gray-700 dark:bg-gray-800 lg:bottom-4">
+            <div className="sticky bottom-20 rounded-xl border border-gray-200 bg-white p-3 shadow-lg dark:border-gray-700 dark:bg-gray-800 lg:bottom-4">
               <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
                 <div>
-                  <div className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">Selected Credit</div>
+                  <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Selected Credit</div>
                   <div className="mt-1 text-sm font-medium text-gray-900 dark:text-white">
                     {selectedCredit
                       ? `${selectedCredit.name} • ${formatCurrencyWithSymbol(selectedCredit.unallocated_amount, selectedCredit.currency)}`
@@ -677,7 +655,7 @@ export default function PaymentEntriesPage() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">Selected Invoice</div>
+                  <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Selected Invoice</div>
                   <div className="mt-1 text-sm font-medium text-gray-900 dark:text-white">
                     {selectedReconcileInvoice
                       ? `${selectedReconcileInvoice.name} • ${formatCurrencyWithSymbol(
@@ -689,7 +667,7 @@ export default function PaymentEntriesPage() {
                 </div>
                 <div className="flex items-end gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+                    <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
                       Allocate
                     </label>
                     <input

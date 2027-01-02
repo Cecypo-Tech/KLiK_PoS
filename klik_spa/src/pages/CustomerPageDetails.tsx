@@ -1,3 +1,6 @@
+import StatCard from "../components/StatCard";
+import { FIELD, FILTER_CARD, PAGE_HEADER } from "../utils/pageStyles";
+import { getStatusBadge } from "../utils/statusBadge";
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { formatCurrencyWithSymbol } from "../utils/currency";
@@ -136,44 +139,6 @@ export default function CustomerDetailsPage() {
       return matchesSearch && matchesStatus && matchesDate;
     });
   }, [invoices, searchQuery, statusFilter, dateFilter, isLoading, error, customer]);
-
-  const getStatusBadge = (status: string) => {
-    const baseClasses = "px-2 py-1 rounded-full text-xs font-medium";
-    const normalized = status?.toLowerCase() || "";
-
-    switch (normalized) {
-      // Payment statuses
-      case "paid":
-        return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400`;
-      case "unpaid":
-        return `${baseClasses} bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400`;
-      case "partly paid":
-        return `${baseClasses} bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400`;
-      case "overdue":
-        return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-      case "draft":
-        return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`;
-      case "return":
-        return `${baseClasses} bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400`;
-      case "cancelled":
-        return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-
-      // ZATCA submission statuses
-      case "pending":
-        return `${baseClasses} bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400`;
-      case "reported":
-        return `${baseClasses} bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400`;
-      case "not reported":
-        return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`;
-      case "cleared":
-        return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400`;
-      case "not cleared":
-        return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400`;
-
-      default:
-        return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400`; // Neutral fallback
-    }
-  };
 
   // Helper function to check if invoice has items that can still be returned
   const hasReturnableItems = (invoice: SalesInvoice) => {
@@ -358,12 +323,29 @@ export default function CustomerDetailsPage() {
     );
   }
 
+  const money = (amount: number | null | undefined) =>
+    !isLoadingSummary && summary && amount != null
+      ? formatCurrencyWithSymbol(amount, summary.currency || posDetails?.currency || "USD")
+      : "—";
+  const metricIcon = "w-4 h-4 shrink-0 text-beveren-600 dark:text-beveren-400";
+  const metricCards = (
+    <>
+      <StatCard icon={<FileText className={metricIcon} />} label="Total Invoices"
+        value={!isLoadingSummary && summary ? summary.invoice_count : "—"} />
+      <StatCard icon={<DollarSign className={metricIcon} />} label="Total Revenue" value={money(summary?.net_revenue)} />
+      {/* Red only for a real debt; muted for zero, loading or unknown. */}
+      <StatCard icon={<AlertCircle className={`w-4 h-4 shrink-0 ${!isLoadingSummary && (summary?.outstanding ?? 0) > 0 ? "text-red-600" : "text-gray-400"}`} />}
+        label="Outstanding" value={money(summary?.outstanding)} />
+      <StatCard icon={<TrendingUp className={metricIcon} />} label="Avg Order" value={money(summary?.avg_order_value)} />
+    </>
+  );
+
   // Mobile layout: full-width content with persistent bottom navigation
   if (isMobile) {
     return (
       <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
         {/* Mobile Header */}
-        <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+        <div className={`sticky top-0 z-20 ${PAGE_HEADER}`}>
           <div className="px-4 py-3">
             <div className="flex items-center justify-between gap-2">
               {/* min-w-0 on this group is what makes the truncate below actually fire: a flex
@@ -431,7 +413,7 @@ export default function CustomerDetailsPage() {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto pb-20 w-[98%] mx-auto px-2 py-4">
+        <div className="flex-1 overflow-y-auto pb-20 w-[98%] mx-auto px-2 pt-4">
           {/* Customer Info Card */}
           <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 mb-4">
             <div className="flex items-start justify-between">
@@ -477,68 +459,13 @@ export default function CustomerDetailsPage() {
           </div>
 
           {/* Metrics Cards */}
-          <div className="grid grid-cols-2 gap-3 mb-4">
-            {/* Same icon-beside-label arrangement as the desktop tree: on a 375px screen a
-                half-width card leaves the value ~120px, which wrapped the currency onto its
-                own line. */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs text-gray-600 dark:text-gray-400">Total Invoices</p>
-                <FileText className="w-5 h-5 shrink-0 text-beveren-600" />
-              </div>
-              <p className="mt-1 text-base font-bold sm:text-lg text-gray-900 dark:text-white">
-                {!isLoadingSummary && summary ? summary.invoice_count : "—"}
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs text-gray-600 dark:text-gray-400">Total Revenue</p>
-                <DollarSign className="w-5 h-5 shrink-0 text-green-600" />
-              </div>
-              <p className="mt-1 text-base font-bold sm:text-lg text-gray-900 dark:text-white">
-                {!isLoadingSummary && summary
-                  ? formatCurrencyWithSymbol(summary.net_revenue, summary.currency || posDetails?.currency || 'USD')
-                  : "—"}
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs text-gray-600 dark:text-gray-400">Outstanding</p>
-                <AlertCircle
-                  className={`w-5 h-5 shrink-0 ${
-                    !isLoadingSummary && summary && summary.outstanding != null
-                      ? summary.outstanding > 0
-                        ? "text-red-600" // real debt
-                        : "text-gray-400" // real zero — genuinely nothing owed
-                      : "text-gray-400" // still loading, failed, or indeterminate — same muted treatment as the dash
-                  }`}
-                />
-              </div>
-              <p className="mt-1 text-base font-bold sm:text-lg text-gray-900 dark:text-white">
-                {!isLoadingSummary && summary && summary.outstanding != null
-                  ? formatCurrencyWithSymbol(summary.outstanding, summary.currency || posDetails?.currency || 'USD')
-                  : "—"}
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs text-gray-600 dark:text-gray-400">Avg Order</p>
-                <TrendingUp className="w-5 h-5 shrink-0 text-blue-600" />
-              </div>
-              <p className="mt-1 text-base font-bold sm:text-lg text-gray-900 dark:text-white">
-                {!isLoadingSummary && summary
-                  ? formatCurrencyWithSymbol(summary.avg_order_value, summary.currency || posDetails?.currency || 'USD')
-                  : "—"}
-              </p>
-            </div>
+          <div className="grid grid-cols-2 gap-2 mb-4">
+            {metricCards}
           </div>
 
           {/* Filters */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 mb-4">
-            <div className="space-y-3">
+          <div className={`${FILTER_CARD} mb-4`}>
+            <div className="space-y-2">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
                 <input
@@ -546,16 +473,16 @@ export default function CustomerDetailsPage() {
                   placeholder="Search invoices..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className={`w-full pl-9 pr-3 ${FIELD}`}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className={`px-3 ${FIELD}`}
                 >
-                  <option value="all">All Status</option>
+                  <option value="all">All Statuses</option>
                   <option value="Draft">Draft</option>
                   <option value="Unpaid">Unpaid</option>
                   <option value="Partly Paid">Partly Paid</option>
@@ -567,7 +494,7 @@ export default function CustomerDetailsPage() {
                 <select
                   value={dateFilter}
                   onChange={(e) => setDateFilter(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className={`px-3 ${FIELD}`}
                 >
                   <option value="all">All Time</option>
                   <option value="today">Today</option>
@@ -590,16 +517,16 @@ export default function CustomerDetailsPage() {
               <table className="stack-rows w-full">
                 <thead className="bg-gray-50 dark:bg-gray-700">
                   <tr>
-                    <th className="stack-sort px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="stack-sort px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       <SortableHeaderButton label="Invoice" sortKey="date" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                     </th>
-                    <th className="stack-sort px-4 py-2 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="stack-sort px-4 py-2 text-right text-xs font-medium text-gray-500 dark:text-gray-400">
                       <span className="inline-flex w-full justify-end"><SortableHeaderButton label="Amount" sortKey="amount" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} /></span>
                     </th>
-                    <th className="stack-sort px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="stack-sort px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       <SortableHeaderButton label="Status" sortKey="status" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                     </th>
-                    <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                       Actions
                     </th>
                   </tr>
@@ -788,9 +715,9 @@ export default function CustomerDetailsPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex pb-2">
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Fixed Header */}
-        <div className="fixed top-0 left-20 right-0 z-50 bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-          <div className="px-6 py-4">
-            <div className="flex items-center justify-between">
+        <div className={`fixed top-0 left-20 right-0 z-50 ${PAGE_HEADER}`}>
+          <div>
+            <div className="flex h-16 items-center justify-between px-6">
               <div className="flex items-center space-x-4">
                 <button
                   onClick={() => navigate(-1)}
@@ -811,7 +738,7 @@ export default function CustomerDetailsPage() {
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setShowPaymentModal(true)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                  className="flex items-center space-x-2 h-9 px-4 text-sm font-semibold bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                   type="button"
                 >
                   <Banknote className="w-4 h-4" />
@@ -820,7 +747,7 @@ export default function CustomerDetailsPage() {
                 {canStatement && companyName && (
                   <button
                     onClick={() => setShowStatementModal(true)}
-                    className="flex items-center space-x-2 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                    className="flex items-center space-x-2 h-9 px-4 text-sm font-semibold border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                     type="button"
                   >
                     <FileText className="w-4 h-4" />
@@ -833,7 +760,7 @@ export default function CustomerDetailsPage() {
                       setSelectedCustomer(customer);
                       setShowAddModal(true);
                     }}
-                    className="flex items-center space-x-2 px-4 py-2 bg-beveren-600 text-white rounded-lg hover:bg-beveren-700 transition-colors"
+                    className="flex items-center space-x-2 h-9 px-4 text-sm font-semibold bg-beveren-600 text-white rounded-lg hover:bg-beveren-700 transition-colors"
                     type="button"
                   >
                     <Edit className="w-4 h-4" />
@@ -845,10 +772,10 @@ export default function CustomerDetailsPage() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto pt-20 ml-20">
-          <div className="px-6 py-8 max-w-none">
+        <div className="flex-1 overflow-auto pt-16 ml-20">
+          <div className="px-6 pb-8 pt-4 max-w-none">
             {/* Customer Info + Metrics Cards */}
-            <div className="flex flex-col lg:flex-row gap-6 mb-6">
+            <div className="flex flex-col lg:flex-row gap-4 mb-4">
               {/* Customer Info Card */}
               <div className="flex-1 min-w-0 bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
                 <div className="flex items-start justify-between">
@@ -922,68 +849,14 @@ export default function CustomerDetailsPage() {
               </div>
 
               {/* Metrics Cards */}
-              <div className="grid grid-cols-2 gap-3 lg:w-[420px] lg:shrink-0">
-                {/* Icon sits beside the LABEL, not the value: sharing a flex row with the value
-                    squeezed it into ~145px, which wrapped "KES 400,335.24" onto two lines. */}
-                <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs text-gray-600 dark:text-gray-400">Total Invoices</p>
-                    <FileText className="w-5 h-5 shrink-0 text-beveren-600" />
-                  </div>
-                  <p className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
-                    {!isLoadingSummary && summary ? summary.invoice_count : "—"}
-                  </p>
-                </div>
-
-                <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs text-gray-600 dark:text-gray-400">Total Revenue</p>
-                    <DollarSign className="w-5 h-5 shrink-0 text-green-600" />
-                  </div>
-                  <p className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
-                    {!isLoadingSummary && summary
-                      ? formatCurrencyWithSymbol(summary.net_revenue, summary.currency || posDetails?.currency || 'USD')
-                      : "—"}
-                  </p>
-                </div>
-
-                <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs text-gray-600 dark:text-gray-400">Outstanding</p>
-                    <AlertCircle
-                      className={`w-5 h-5 shrink-0 ${
-                        !isLoadingSummary && summary && summary.outstanding != null
-                          ? summary.outstanding > 0
-                            ? "text-red-600" // real debt
-                            : "text-gray-400" // real zero — genuinely nothing owed
-                          : "text-gray-400" // still loading, failed, or indeterminate — same muted treatment as the dash
-                      }`}
-                    />
-                  </div>
-                  <p className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
-                    {!isLoadingSummary && summary && summary.outstanding != null
-                      ? formatCurrencyWithSymbol(summary.outstanding, summary.currency || posDetails?.currency || 'USD')
-                      : "—"}
-                  </p>
-                </div>
-
-                <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs text-gray-600 dark:text-gray-400">Avg Order</p>
-                    <TrendingUp className="w-5 h-5 shrink-0 text-blue-600" />
-                  </div>
-                  <p className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
-                    {!isLoadingSummary && summary
-                      ? formatCurrencyWithSymbol(summary.avg_order_value, summary.currency || posDetails?.currency || 'USD')
-                      : "—"}
-                  </p>
-                </div>
+              <div className="grid grid-cols-2 gap-2 lg:w-[420px] lg:shrink-0">
+                {metricCards}
               </div>
             </div>
 
             {/* Filters */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 mb-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className={`${FILTER_CARD} mb-4`}>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
                   <input
@@ -991,15 +864,15 @@ export default function CustomerDetailsPage() {
                     placeholder="Search invoices..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    className={`w-full pl-9 pr-3 ${FIELD}`}
                   />
                 </div>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className={`px-3 ${FIELD}`}
                 >
-                  <option value="all">All Status</option>
+                  <option value="all">All Statuses</option>
                   <option value="Draft">Draft</option>
                   <option value="Unpaid">Unpaid</option>
                   <option value="Partly Paid">Partly Paid</option>
@@ -1011,7 +884,7 @@ export default function CustomerDetailsPage() {
                 <select
                   value={dateFilter}
                   onChange={(e) => setDateFilter(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-beveren-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className={`px-3 ${FIELD}`}
                 >
                   <option value="all">All Time</option>
                   <option value="today">Today</option>
@@ -1033,30 +906,30 @@ export default function CustomerDetailsPage() {
                 <table className="w-full">
                   <thead className="bg-gray-50 dark:bg-gray-700">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         <SortableHeaderButton label="Invoice" sortKey="date" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         <SortableHeaderButton label="Customer" sortKey="customer" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         <SortableHeaderButton label="Cashier" sortKey="cashier" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         <SortableHeaderButton label="Payment" sortKey="paymentMethod" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                       </th>
-                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400">
                         <span className="inline-flex w-full justify-end"><SortableHeaderButton label="Amount" sortKey="amount" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} /></span>
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         <SortableHeaderButton label="Status" sortKey="status" activeKey={invoiceSortKey} direction={invoiceSortDirection} onSort={toggleInvoiceSort} />
                       </th>
                       {posDetails?.is_zatca_enabled && (
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                           Zatca Status
                         </th>
                       )}
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                         Actions
                       </th>
                     </tr>
