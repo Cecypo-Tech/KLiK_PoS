@@ -710,6 +710,7 @@ export default function ClosingShiftPage() {
                 </tbody>
               </table>
             </div>
+            {filteredInvoices.length === 0 && <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">No invoices to show.</p>}
           </div>
         </div>
 
@@ -1120,6 +1121,7 @@ export default function ClosingShiftPage() {
                 </tbody>
               </table>
             </div>
+            {filteredInvoices.length === 0 && <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">No invoices to show.</p>}
           </div>
         </div>
 

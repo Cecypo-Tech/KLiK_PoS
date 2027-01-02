@@ -1192,6 +1192,9 @@ const renderMpesaBadge = (invoice: SalesInvoice & HeldOrderExtras) =>
           ))}
         </div>
       )}
+      {!isLoading && sortedInvoices.length === 0 && (
+        <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">No invoices to show.</p>
+      )}
 
       {quoteToShare && (
         <QuoteSavedDialog

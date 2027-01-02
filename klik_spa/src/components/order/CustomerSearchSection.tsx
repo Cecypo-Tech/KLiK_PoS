@@ -692,7 +692,7 @@ export const CustomerSearchSection = ({
       </div>
     )
   ) : (
-    <span className={`flex-1 text-sm text-gray-400 dark:text-gray-500 ${bar ? "" : "py-3"}`}>Search or select customer...</span>
+    <span className={`flex-1 text-sm text-gray-400 dark:text-gray-500 ${bar ? "truncate" : "py-3"}`}>Search or select customer...</span>
   );
 
   // Warehouse first (where the stock comes from), then price list. A till that cannot switch
@@ -745,7 +745,8 @@ export const CustomerSearchSection = ({
     </div>
   );
 
-  const sideBtn = `flex-shrink-0 ${bar ? "w-9 rounded-lg" : "w-10 rounded-xl"} border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-beveren-600 dark:text-beveren-400 hover:border-beveren-400 hover:bg-beveren-50 dark:hover:bg-beveren-900/30 transition-colors flex items-center justify-center`;
+  // Under 1024 px the bar has room for the customer's name or these buttons; the dropdown has both.
+  const sideBtn = `flex-shrink-0 ${bar ? "w-9 rounded-lg md:max-lg:hidden" : "w-10 rounded-xl"} border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-beveren-600 dark:text-beveren-400 hover:border-beveren-400 hover:bg-beveren-50 dark:hover:bg-beveren-900/30 transition-colors flex items-center justify-center`;
   const containerClass = bar
     ? "flex min-w-0 flex-1 items-center gap-2 max-md:order-last max-md:basis-full max-md:flex-wrap" // phone: its own rows
     : !isMobile ? "relative" : "flex-shrink-0 p-4 border-b border-gray-100 dark:border-gray-700";

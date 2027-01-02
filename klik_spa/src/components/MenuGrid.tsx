@@ -181,6 +181,9 @@ export default function MenuGrid({ onRefreshStock, onScanBarcode, headerOnly = f
     setCategory(category);
   };
 
+  // Beside the cart panel the bar is some 500 px narrower: the name waits for a wider screen. It is in the menu too.
+  const nameFrom = headerOnly ? "xl:block" : "2xl:block";
+
   return (
     <div className={headerOnly ? "flex flex-col" : "flex flex-col h-full"}>
       {/* Above the item list's sticky group headers (z-20), so the user menu that drops from
@@ -204,7 +207,7 @@ export default function MenuGrid({ onRefreshStock, onScanBarcode, headerOnly = f
             />
             </div>
           ) : (
-          <div className="flex items-center space-x-3 flex-1 max-w-md">
+          <div className="flex min-w-0 items-center space-x-3 flex-1 max-w-md">
             <SearchBar
               searchQuery={searchQuery}
               onSearchChange={handleSearchChange}
@@ -291,7 +294,7 @@ export default function MenuGrid({ onRefreshStock, onScanBarcode, headerOnly = f
 
           <div className="flex shrink-0 items-center space-x-4 ml-3 relative" ref={dropdownRef}>
             <div className="text-right">
-              <div className="hidden xl:block text-sm font-medium text-gray-900 dark:text-white">{posProfileName}</div>
+              <div className={`hidden ${nameFrom} text-sm font-medium text-gray-900 dark:text-white`}>{posProfileName}</div>
               {requiresSalespersonPin ? (
                 <button
                   type="button"
@@ -302,7 +305,7 @@ export default function MenuGrid({ onRefreshStock, onScanBarcode, headerOnly = f
                   <span>{activeSalesperson?.salesperson_name || "Verify salesperson"}</span>
                 </button>
               ) : null}
-              <div className="hidden xl:block text-xs text-gray-500 dark:text-gray-400">{userEmail}</div>
+              <div className={`hidden ${nameFrom} text-xs text-gray-500 dark:text-gray-400`}>{userEmail}</div>
             </div>
             <button
               onClick={() => setShowUserMenu(!showUserMenu)}

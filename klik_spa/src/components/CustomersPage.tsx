@@ -45,7 +45,6 @@ export default function CustomersPage() {
     degradedReason: paymentReceivableDegradedReason,
   } = useCustomerReceivable(paymentCustomer?.id || null)
   const [prefilledData, setPrefilledData] = useState<{name?: string, email?: string, phone?: string}>({})
-  const [globalTotals, setGlobalTotals] = useState<{ total_customers: number; total_invoices: number } | null>(null)
   const [canManageCustomers, setCanManageCustomers] = useState(false)
   const [canStatement, setCanStatement] = useState(false)
   const [showBulkStatementModal, setShowBulkStatementModal] = useState(false)
@@ -73,22 +72,7 @@ export default function CustomersPage() {
 
 
   // Use the customers hook with search to fetch from server when searching
-  const { customers, isLoading, error, totalCount, loadMore } = useCustomers(searchQuery)
-
-  useEffect(() => {
-    // Fetch global totals for accurate cards
-    ;(async () => {
-      try {
-        const res = await fetch('/api/method/klik_pos.api.customer.get_global_totals')
-        const data = await res.json()
-        if (data?.message?.success) {
-          setGlobalTotals({ total_customers: data.message.total_customers, total_invoices: data.message.total_invoices })
-        }
-      } catch {
-        // Silently handle errors
-      }
-    })()
-  }, [])
+  const { customers, isLoading, error, totalCount, totalOrders, loadMore } = useCustomers(searchQuery, true)
 
   // Filter and search customers (client-side filtering for smooth experience)
   const filteredCustomers = useMemo(() => {
@@ -106,16 +90,6 @@ export default function CustomersPage() {
       return dateB - dateA
     })
   }, [customers, isLoading, error])
-
-  // Stats calculation
-  const stats = useMemo(() => {
-    if (isLoading) return { total: 0, totalOrders: 0 }
-
-    const total = customers.length
-    const totalOrders = customers.reduce((sum, c) => sum + (c.totalOrders || 0), 0)
-
-    return { total, totalOrders }
-  }, [customers, isLoading])
 
   const {
     sortedData: sortedCustomers,
@@ -306,27 +280,28 @@ export default function CustomersPage() {
               {customer.lastVisit ? formatDate(customer.lastVisit) : 'Never'}
             </td>
             <td className="px-4 py-2.5 whitespace-nowrap text-right text-sm font-medium">
-              <div className="flex items-center justify-end space-x-2">
+              <div className="flex items-center justify-end gap-1">
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
                     setPaymentCustomer(customer)
                   }}
-                  className="text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center text-green-600 hover:bg-green-50 dark:text-green-400 dark:hover:bg-gray-600"
                   title="Receive Payment"
                   aria-label={`Receive payment from ${customer.name}`}
                 >
-                  <Banknote size={16} />
+                  <Banknote size={18} />
                 </button>
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
                     navigate(`/customers/${customer.id}`)
                   }}
-                  className="text-beveren-600 hover:text-beveren-700 dark:text-beveren-400 dark:hover:text-beveren-300"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center text-beveren-600 hover:bg-beveren-50 dark:text-beveren-400 dark:hover:bg-gray-600"
                   title="View customer"
+                  aria-label={`View ${customer.name}`}
                 >
-                  <Eye size={16} />
+                  <Eye size={18} />
                 </button>
                 {canManageCustomers && (
                   <button
@@ -335,10 +310,11 @@ export default function CustomersPage() {
                       setSelectedCustomer(customer)
                       setShowAddModal(true)
                     }}
-                    className="text-gray-600 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                    className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-600"
                     title="Edit customer"
+                    aria-label={`Edit ${customer.name}`}
                   >
-                    <Edit size={16} />
+                    <Edit size={18} />
                   </button>
                 )}
               </div>
@@ -391,7 +367,7 @@ export default function CustomersPage() {
                   <Users className="text-orange-500" size={24} />
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Customers</p>
-                    <p className="text-2xl font-semibold text-gray-900 dark:text-white">{customers.length} of {globalTotals?.total_customers ?? totalCount ?? customers.length}</p>
+                    <p className="text-2xl font-semibold text-gray-900 dark:text-white">{customers.length} of {totalCount || customers.length}</p>
                   </div>
                 </div>
               </div>
@@ -402,8 +378,8 @@ export default function CustomersPage() {
                     <Package className="w-3.5 h-3.5 text-white" />
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Invoices</p>
-                    <p className="text-2xl font-semibold text-gray-900 dark:text-white">{globalTotals?.total_invoices ?? stats.totalOrders}</p>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Orders</p>
+                    <p className="text-2xl font-semibold text-gray-900 dark:text-white">{totalOrders}</p>
                   </div>
                 </div>
               </div>
@@ -571,7 +547,7 @@ export default function CustomersPage() {
               </div>
               <div className="ml-4 min-w-0">
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Orders</p>
-                <p className="text-2xl font-semibold text-gray-900 dark:text-white">{stats.totalOrders}</p>
+                <p className="text-2xl font-semibold text-gray-900 dark:text-white">{totalOrders}</p>
               </div>
             </div>
 
